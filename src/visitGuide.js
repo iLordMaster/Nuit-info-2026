@@ -14,7 +14,7 @@ export function visitGuide(state) {
     return {
       text: 'Votre expédition est terminée. Retrouvez le Conservateur au pavillon.',
       label: 'Revoir les retrouvailles',
-      panel: 'reunion',
+      panel: 'closingFilm',
     }
   if (!state.started)
     return {

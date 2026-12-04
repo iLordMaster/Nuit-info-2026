@@ -98,6 +98,25 @@ const solo = 'chronos.musee.solo.v1'
     assert(await button(host, 'Commencer le jeu').isDisabled())
     await enter(guest, invite, 'Noé')
     await click(host, 'Commencer le jeu')
+    for (const page of [host, guest]) {
+      await page.getByRole('heading', { name: 'L’appel du Conservateur' }).waitFor()
+      await click(page, 'Mettre la cinématique en pause')
+      const voices = []
+      for (let i = 0; i < 2; i++) {
+        await click(page, 'Suite')
+        voices.push(await page.locator('.cinema-caption strong').innerText())
+      }
+      assert.deepEqual(voices.sort(), ['Lina', 'Noé'])
+      await click(page, 'Suite')
+      assert.equal(await page.locator('.cinema-routes li').count(), 2)
+      const name = page === host ? 'Lina' : 'Noé'
+      const route = await page.locator('.cinema-routes li').filter({ hasText: name }).innerText()
+      await click(page, 'Suite')
+      const period = await page.locator('.cinema-caption strong').innerText()
+      assert(route.includes(period))
+      await click(page, 'Passer la cinématique')
+      await page.locator('.game-location .meta').filter({ hasText: period }).waitFor()
+    }
     const { workshops, pointOf } = await import('../src/workshops.js')
     for (const page of [host, guest]) {
       await page
@@ -282,10 +301,16 @@ const solo = 'chronos.musee.solo.v1'
       })
     } else {
       await runPlayer(guest)
-      for (const page of [host, guest])
+      for (const page of [host, guest]) {
+        await page.getByRole('heading', { name: 'Les retrouvailles' }).waitFor()
+        await click(page, 'Mettre la cinématique en pause')
+        for (let i = 0; i < 3; i++) await click(page, 'Suite')
+        await page.getByText(/collaborer tout au long de son histoire/).waitFor()
+        await click(page, 'Retrouver le groupe')
         await page
           .getByRole('heading', { name: 'De nouveau ensemble' })
           .waitFor()
+      }
     }
     assert.deepEqual(errors, [])
     console.log('Ateliers physiques, déplacements et synchronisation vérifiés.')

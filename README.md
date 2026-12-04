@@ -37,6 +37,8 @@ Chaque salon dispose d’un document Yjs identifié de façon permanente. Il con
 
 ## La mission
 
+Une nouvelle expédition s’ouvre sur **L’appel du Conservateur**. Chaque archiviste propose son aide avant de franchir le portail vers son époque. En équipe, les répliques portent les noms des joueurs du salon. Une fois les ateliers de l’expédition terminés, **Les retrouvailles** ramènent le groupe au pavillon. Les dialogues avancent automatiquement. **Suite**, la pause et **Passer la cinématique** permettent à chacun de choisir son rythme. **Comment jouer → Voir l’introduction** permet de revoir le départ, même avec une sauvegarde en cours. La scène finale peut être revue depuis le bilan.
+
 Le plan récapitule les étapes de chaque vitrine. Suivez le repère doré à pied, puis intervenez à portée de main avec un clic, un toucher ou la touche E. Les anneaux verts et les coches indiquent les travaux terminés. Les pièces installées restent visibles. Sur les appareils sans WebGL, le plan de déplacement conserve les distances et les interventions locales.
 
 ### Le Guide du futur

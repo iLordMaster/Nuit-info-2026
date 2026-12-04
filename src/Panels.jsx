@@ -31,18 +31,19 @@ const gamePanels = {
   bonus: Bonus,
 }
 function Awakening() {
-  const { travelTo, preferred } = useMuseum()
+  const { start, preferred } = useMuseum()
   return (
     <>
       <Title>Le signal du musée</Title>
       <Projection />
-      <Button kind="primary" onClick={() => travelTo(preferred)}>
+      <Button kind="primary" onClick={() => start(preferred)}>
         Commencer le jeu
       </Button>
     </>
   )
 }
 function Guide() {
+  const { open, state, preferred } = useMuseum()
   return (
     <>
       <Title>Comment jouer</Title>
@@ -57,6 +58,11 @@ function Guide() {
         Quand tout le monde a découvert ses quatre objets, le groupe se retrouve
         au pavillon.
       </p>
+      <Button icon="circleplay" onClick={() => open('openingFilm', {
+        era: state.started ? state.era : preferred, replay: true,
+      })}>
+        Voir l’introduction
+      </Button>
     </>
   )
 }

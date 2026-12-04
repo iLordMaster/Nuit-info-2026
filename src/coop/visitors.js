@@ -1,36 +1,46 @@
+import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import robotUrl from '../../chronos/RobotExpressive.glb?url'
-let robotAsset
+import droneUrl from '../../chronos/WorkerDrone.glb?url'
+
+let droneAsset
 function avatarModel() {
-  robotAsset ??= new GLTFLoader().loadAsync(robotUrl).catch((error) => {
-    robotAsset = null
+  droneAsset ??= new GLTFLoader().loadAsync(droneUrl).then(({scene, animations}) => {
+    const idleClip = THREE.AnimationClip.findByName(animations, 'Idle')
+    const walkClip = THREE.AnimationClip.findByName(animations, 'Walking')
+    // The FBX bind pose lies horizontally. Measure the upright rig once, in its idle pose.
+    const preview = new THREE.AnimationMixer(scene)
+    preview.clipAction(idleClip).play()
+    preview.update(0)
+    scene.updateMatrixWorld(true)
+    const bounds = new THREE.Box3().setFromObject(scene, true)
+    const scale = 1.9 / (bounds.max.y - bounds.min.y)
+    preview.stopAllAction()
+    preview.uncacheRoot(scene)
+    return { scene, idleClip, walkClip, scale, floor: bounds.min.y }
+  }).catch(error => {
+    droneAsset = null
     throw error
   })
-  return robotAsset
+  return droneAsset
 }
-import * as THREE from 'three'
 
 const colors = { h: '#f0bc74', g1: '#81d2c9', g2: '#9fb8f0', g3: '#efa1a9' }
 function visitor(name, id) {
   const group = new THREE.Group()
   group.userData.visitorName = name
   avatarModel()
-    .then(({ scene, animations }) => {
+    .then(({ scene, idleClip, walkClip, scale, floor }) => {
       if (group.userData.removed) return
       const avatar = clone(scene)
-      const bounds = new THREE.Box3().setFromObject(avatar)
-      const scale = 1.9 / (bounds.max.y - bounds.min.y)
       avatar.scale.setScalar(scale)
-      avatar.position.y = -bounds.min.y * scale
+      avatar.position.y = -floor * scale
       avatar.rotation.y = Math.PI
       group.add(avatar)
       const mixer = new THREE.AnimationMixer(avatar)
-      const clip = (name) =>
-        mixer.clipAction(THREE.AnimationClip.findByName(animations, name))
-      const idle = clip('Idle'),
-        walk = clip('Walking')
+      const idle = mixer.clipAction(idleClip), walk = mixer.clipAction(walkClip)
       idle.play()
+      mixer.update(0)
       Object.assign(group.userData, { avatar, mixer, idle, walk, active: idle })
     })
     .catch(() => {})

@@ -152,7 +152,7 @@ export function Progress() {
 }
 
 export function Reunion() {
-  const { team, state, close } = useMuseum()
+  const { team, state, close, replace } = useMuseum()
   return (
     <>
       <div
@@ -169,11 +169,6 @@ export function Reunion() {
               .join(', ') + '… Tout le monde est de retour au musée.'
           : 'Vous retrouvez le Conservateur au musée.'}
       </p>
-      <blockquote>
-        « Je cherchais la plus grande réalisation de l’humanité dans mes
-        vitrines. Peut-être est-ce tout simplement le fait de construire le
-        savoir ensemble. »
-      </blockquote>
       <details className="clue">
         <summary>Vos {state.restored.length} ateliers terminés</summary>
         <ul>
@@ -186,6 +181,9 @@ export function Reunion() {
       </details>
       <Button kind="primary" onClick={close}>
         Se retrouver dans le pavillon
+      </Button>
+      <Button icon="circleplay" onClick={() => replace('closingFilm')}>
+        Revoir la cinématique
       </Button>
     </>
   )

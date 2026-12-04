@@ -12,6 +12,7 @@ import { Home, Header } from './Home.jsx'
 import Panels from './Panels.jsx'
 import World from './World.jsx'
 import FutureGuide from './FutureGuide.jsx'
+import Cutscene from './Cutscene.jsx'
 import { TeamAlerts } from './coop/TeamAlerts.jsx'
 import { gameReducer, SAVE_KEY, restoreSave } from './progress.js'
 import { ambience, speak, tone } from './audio.js'
@@ -78,6 +79,7 @@ function App() {
   const depth = stack.length,
     panel = stack.at(-1)
   const guideOpen = panel?.type === 'futureGuide'
+  const cinematic = panel?.type === 'openingFilm' || panel?.type === 'closingFilm'
   const museumPanel = guideOpen ? stack.at(-2) : panel
   const close = () => stackSet([])
   const back = useCallback(() => stackSet((a) => a.slice(0, -1)), [])
@@ -132,7 +134,7 @@ function App() {
     return () => ambience(false)
   }, [prefs.sound, visible, audioUnlocked, state.era])
   const paused = stack.some((p) =>
-    ['pause', 'reset', 'settings'].includes(p.type),
+    ['pause', 'reset', 'settings', 'openingFilm'].includes(p.type),
   )
   useEffect(() => {
     if (
@@ -201,8 +203,16 @@ function App() {
         return
       }
       prefer(assignment.era)
-      if (!team.state.ended) setTrip({ era: assignment.era })
-      stackSet([])
+      if (!team.state.ended) {
+        const seen = stored('chronos.opening.' + team.room.id)
+        const inProgress = team.state.restored.length || Object.keys(team.state.taskSteps).length
+        if (seen || inProgress) {
+          setTrip({ era: assignment.era })
+          stackSet([])
+        } else {
+          stackSet([{ type: 'openingFilm', era: assignment.era }])
+        }
+      }
       window.scrollTo(0, 0)
     }
   }, [joinedMission, team?.assignments?.[team.deviceId]?.era])
@@ -210,7 +220,7 @@ function App() {
     if (screen === 'game' && state.ended) {
       setTrip(null)
       if (party) dispatch({ type: 'travel', era: 0 })
-      stackSet([{ type: 'reunion' }])
+      stackSet([{ type: 'closingFilm' }])
     }
   }, [screen, state.ended, party])
   useEffect(() => {
@@ -239,7 +249,10 @@ function App() {
     setToast('')
     close()
     window.scrollTo(0, 0)
-    if (!state.started) prefer(era ?? 0)
+    if (!state.started) {
+      prefer(era ?? 0)
+      stackSet([{ type: 'openingFilm', era: era ?? 0 }])
+    }
     else if (!party && era !== undefined && !state.ended) travelTo(era)
   }
   function travelTo(era) {
@@ -248,6 +261,22 @@ function App() {
     setScreen('game')
     setTrip({ era })
     beep('travel')
+  }
+  function finishCutscene() {
+    if (panel.replay) {
+      back()
+      return
+    }
+    if (panel.type === 'closingFilm') {
+      stackSet([{ type: 'reunion' }])
+      return
+    }
+    if (team?.room) {
+      try {
+        localStorage.setItem('chronos.opening.' + team.room.id, '1')
+      } catch {}
+    }
+    travelTo(panel.era)
   }
   const land = useCallback(() => {
     if (!trip) return
@@ -321,9 +350,17 @@ function App() {
       </a>
       <Header />
       <main id="main" tabIndex="-1">
-        {screen === 'home' ? <Home /> : <World />}
+        {screen === 'home' ? <Home /> : (!cinematic || panel.replay) && <World />}
       </main>
-      {museumPanel && <Panels panel={museumPanel} />}
+      {cinematic ? (
+        <Cutscene
+          key={panel.type}
+          ending={panel.type === 'closingFilm'}
+          replay={panel.replay}
+          era={panel.era ?? state.era}
+          onFinish={finishCutscene}
+        />
+      ) : museumPanel && <Panels panel={museumPanel} />}
       {guideOpen && <FutureGuide id={panel.id} onClose={back} />}
       {joinedMission && team.assignments?.[team.deviceId] && (
         <TeamAlerts key={team.room.id} team={team} sound={prefs.sound} hasPanel={!!panel} />

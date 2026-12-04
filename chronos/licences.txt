@@ -385,3 +385,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 RobotExpressive — Tomás Laulhé, modifications de Don McCurdy. CC0 1.0. https://github.com/mrdoob/three.js/tree/r180/examples/models/gltf/RobotExpressive
+
+Worker Drone from Murder Drones — modèle et textures fournis pour CHRONOS. Adaptation pour le jeu et animations de repos et de marche réalisées pour CHRONOS.
