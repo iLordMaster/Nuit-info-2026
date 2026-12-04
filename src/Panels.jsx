@@ -1,3 +1,10 @@
+import {
+  Lesson,
+  Discoveries,
+  Progress,
+  Reunion,
+  Projection,
+} from './Discovery.jsx'
 import React, { lazy, Suspense, useEffect, useState } from 'react'
 import licences from '../chronos/licences.txt?raw'
 import { art, eraArt } from './visuals.js'
@@ -12,96 +19,25 @@ import {
 } from './museum.jsx'
 import { eras, exhibits } from './data.js'
 import { EraCard, eraIcons } from './Home.jsx'
-import {
-  Hall,
-  Plan,
-  Exhibit,
-  Document,
-  Reserve,
-  Missing,
-  Inventory,
-  Send,
-  Anomaly,
-  Journal,
-  Restored,
-  Secret,
-  Finale,
-} from './Exhibitions.jsx'
-import { Bench, LabelPuzzle } from './Puzzles.jsx'
 import { Lobby } from './coop/Lobby.jsx'
 const Bonus = lazy(() => import('./Bonus.jsx'))
 const gamePanels = {
+  curatorArchive: lazy(() => import('./CuratorArchive.jsx')),
+  lesson: Lesson,
+  discoveries: Discoveries,
+  teamProgress: Progress,
+  reunion: Reunion,
   lobby: Lobby,
-  hall: Hall,
-  map: Plan,
-  exhibit: Exhibit,
-  document: Document,
-  reserve: Reserve,
-  missing: Missing,
-  inventory: Inventory,
-  send: Send,
-  anomaly: Anomaly,
-  journal: Journal,
-  restored: Restored,
-  secret: Secret,
-  finale: Finale,
-  results: () => <Finale results />,
-  bench: Bench,
-  label: LabelPuzzle,
   bonus: Bonus,
 }
 function Awakening() {
-  const { preferred, travelTo, prefs, beep } = useMuseum(),
-    [phase, set] = useState(prefs.motion === 'reduit' ? 2 : 0)
-  useEffect(() => {
-    beep('travel')
-    if (prefs.motion === 'reduit') return
-    const timers = [
-      setTimeout(() => set(1), 850),
-      setTimeout(() => set(2), 1950),
-    ]
-    return () => timers.forEach(clearTimeout)
-  }, [])
+  const { travelTo, preferred } = useMuseum()
   return (
     <>
-      <div
-        className={'awakening stage-' + phase}
-        style={{ '--hall': 'url(' + art('hall') + ')' }}
-      >
-        <i />
-        <i />
-        <div className="fracture-slits" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <b
-              key={i}
-              style={{
-                backgroundImage: 'url(' + eraArt(i) + ')',
-                animationDelay: i * 0.12 + 's',
-              }}
-            />
-          ))}
-        </div>
-        <span className="pulse-ring" />
-        <small aria-live="polite">
-          {
-            [
-              'Contact avec le noyau',
-              'Rupture de la chronologie',
-              'Liaison avec le Conservateur',
-            ][phase]
-          }
-        </small>
-      </div>
-      <Title>La fracture temporelle</Title>
-      <Keeper>
-        Je suis le Conservateur. Derrière moi flotte notre premier prototype
-        d’aérocar. Regardez ses propulseurs : leur lumière remonte le temps. Le
-        noyau vient de disperser quarante années d’archives. Les portes des
-        quatre époques répondent encore. Entrez, retrouvez les pièces égarées et
-        rendez à chaque découverte sa place dans l’histoire.
-      </Keeper>
-      <Button kind="primary" arrow onClick={() => travelTo(preferred)}>
-        Commencer la mission
+      <Title>Le signal du musée</Title>
+      <Projection />
+      <Button kind="primary" onClick={() => travelTo(preferred)}>
+        Commencer le jeu
       </Button>
     </>
   )
@@ -110,50 +46,18 @@ function Guide() {
   return (
     <>
       <Title>Comment jouer</Title>
-      <p className="lead">
-        Les archives ont perdu leur ordre. Chaque salle contient les pièces
-        nécessaires pour reconstruire une part de l’histoire.
+      <p>
+        Dans le salon, le Conservateur accueille votre équipe. L’hôte lance la
+        partie. Chaque visiteur rejoint une époque différente.
       </p>
-      <div className="guide-list">
-        {[
-          [
-            'compass',
-            'Explorer',
-            'Marchez avec ZQSD, WASD ou les flèches. Sur téléphone, utilisez les flèches tactiles et glissez pour regarder. Le plan donne aussi accès à chaque salle.',
-          ],
-          [
-            'scan',
-            'Enquêter',
-            'Examinez la vitrine, ouvrez les tiroirs et lisez les documents. Testez le mécanisme et corrigez le cartel à partir des indices.',
-          ],
-          [
-            'orbit',
-            'Relier les époques',
-            'Les objets déplacés voyagent par le Conservateur. Choisissez leur destination, récupérez-les au terminal d’arrivée et installez-les dans la bonne salle.',
-          ],
-          [
-            'radio',
-            'Jouer en équipe',
-            'L’hôte crée un salon puis partage le lien ou le code. Chaque visiteur peut explorer une autre salle. Les documents, les objets et le score sont communs. La campagne est sauvegardée chez l’hôte.',
-          ],
-          [
-            'shield',
-            'Restaurer',
-            'Restaurez les quatre vitrines et signalez l’archive falsifiée de chaque époque. Le journal conserve vos découvertes.',
-          ],
-        ].map(([i, t, p]) => (
-          <div key={t}>
-            <Icon name={i} />
-            <section>
-              <h3>{t}</h3>
-              <p>{p}</p>
-            </section>
-          </div>
-        ))}
-      </div>
-      <p className="fine">
-        La touche E examine la salle. Échap ferme une fenêtre ou ouvre le menu
-        de visite. En solo, ce menu suspend le chronomètre.
+      <p>
+        Visez un objet et cliquez, touchez-le sur mobile ou choisissez-le dans «
+        Mes quatre objets ». Lisez sa fiche et répondez aux deux questions. Vous
+        pouvez corriger vos réponses autant de fois que nécessaire.
+      </p>
+      <p>
+        Quand tout le monde a découvert ses quatre objets, le groupe se retrouve
+        au pavillon.
       </p>
     </>
   )
@@ -199,14 +103,6 @@ function Settings() {
         prefs.motion === 'reduit',
         (e) => setPref('motion', e.target.checked ? 'reduit' : 'normal'),
       )}
-      {toggle(
-        'easy',
-        'Mode découverte',
-        team
-          ? 'L’hôte choisit ce réglage avant de créer le salon.'
-          : 'Explorer sans pénalité de points pour les erreurs ou les indices.',
-        prefs.easy,
-      )}
       {s.started && !team && (
         <div className="actions">
           <Button icon="undo" onClick={() => open('reset')}>
@@ -248,7 +144,7 @@ function Archives({ travel = false }) {
   )
 }
 function Era({ era: i }) {
-  const { start, state: s } = useMuseum(),
+  const { start, team, state: s } = useMuseum(),
     e = eras[i]
   return (
     <>
@@ -272,11 +168,13 @@ function Era({ era: i }) {
           </li>
         ))}
       </ul>
-      <Button kind="primary" arrow onClick={() => start(i)}>
-        {s.started
-          ? 'Voyager vers cette époque'
-          : 'Commencer dans cette époque'}
-      </Button>
+      {!team && (
+        <Button kind="primary" arrow onClick={() => start(i)}>
+          {s.started
+            ? 'Voyager vers cette époque'
+            : 'Commencer dans cette époque'}
+        </Button>
+      )}
     </>
   )
 }
@@ -381,7 +279,7 @@ export default function Panels({ panel }) {
               <Row
                 icon="trophy"
                 title="Bilan de mission"
-                onClick={() => open('results')}
+                onClick={() => open('reunion')}
               />
             )}
             <Row
@@ -402,8 +300,8 @@ export default function Panels({ panel }) {
           <>
             <Title>Recommencer l’aventure ?</Title>
             <p>
-              Votre progression, votre inventaire et votre score sur cet
-              appareil seront effacés. Vos préférences seront conservées.
+              Vos découvertes en solo sur cet appareil seront effacées. Vos
+              préférences seront conservées.
             </p>
             <div className="actions">
               <Button kind="primary" onClick={back}>

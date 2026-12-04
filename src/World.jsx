@@ -24,43 +24,13 @@ export default function World() {
   const [status, setStatus] = useState('chargement'),
     [near, setNear] = useState(null),
     [aim, setAim] = useState('')
-  const greeted = useRef(false)
-  useEffect(() => {
-    if (!arrival) {
-      greeted.current = false
-      return
-    }
-    if (!team || depth || trip || greeted.current || status === 'chargement')
-      return
-    const timer = setTimeout(() => {
-      greeted.current = true
-      latest.current.open('intro')
-    }, 9000)
-    return () => clearTimeout(timer)
-  }, [arrival, !!team, depth, trip, status])
   function interact(id, kind) {
-    const { state, open, dispatch } = latest.current
-    if (latest.current.arrival) {
-      greeted.current = true
-      open('intro')
-    } else if (kind === 'hall') open('hall')
-    else if ((id ?? state.room) >= 0) {
-      const target = id ?? state.room
-      if (kind === 'bench' || kind === 'label') {
-        if (!state.notes.includes(target)) {
-          dispatch({ type: 'note', id: target })
-          open('document', { id: target })
-        } else if (
-          state.restored.includes(target) ||
-          (kind === 'bench' ? state.repairs : state.labels).includes(target)
-        )
-          open('exhibit', { id: target })
-        else open(kind, { id: target })
-      } else if (kind === 'document') {
-        dispatch({ type: 'note', id: target })
-        open('document', { id: target })
-      } else open(kind === 'reserve' ? 'reserve' : 'exhibit', { id: target })
-    } else open('hall')
+    const { state, open, arrival } = latest.current
+    if (state.ended) return open('reunion')
+    if (arrival) return open('intro')
+    const target = id ?? state.room
+    if (kind === 'hall' || target < 0) open('discoveries')
+    else open('lesson', { id: target })
   }
   useEffect(() => {
     let gone = false
@@ -165,7 +135,8 @@ export default function World() {
             </span>
             <span>
               <Icon name="layers" />
-              {s.restored.length} / 16
+              {s.restored.filter((id) => Math.floor(id / 4) === s.era).length} /
+              4 objets
             </span>
           </div>
         </div>
@@ -181,13 +152,15 @@ export default function World() {
           </span>
           <h2>{area}</h2>
           <p>
-            {arrival
-              ? 'Le prototype d’aérocar flotte devant vous. Le Conservateur attend près du noyau.'
-              : s.room < 0
-                ? 'Choisissez une aile du musée ou consultez le Conservateur.'
-                : s.restored.includes(s.room)
-                  ? 'Exposition restaurée.'
-                  : 'Examinez la vitrine et ses réserves.'}
+            {s.ended
+              ? 'Les époques sont réunies. Bienvenue au musée.'
+              : arrival
+                ? 'Le prototype d’aérocar flotte devant vous. Le Conservateur attend près du noyau.'
+                : s.room < 0
+                  ? 'Découvrez les quatre objets de votre époque et répondez à leurs questions.'
+                  : s.restored.includes(s.room)
+                    ? 'Objet découvert · réponses validées.'
+                    : 'Sélectionnez l’objet pour lire sa fiche et répondre.'}
           </p>
         </div>
         {status === '3d' && (
@@ -220,15 +193,13 @@ export default function World() {
             icon="scan"
             onClick={() => interact(undefined, near)}
           >
-            {arrival
-              ? 'Rencontrer le Conservateur'
-              : s.room < 0
-                ? 'Le Conservateur'
-                : near === 'reserve'
-                  ? 'Fouiller la réserve'
-                  : near === 'document'
-                    ? 'Lire le document'
-                    : 'Examiner la vitrine'}
+            {s.ended
+              ? 'Retrouver le groupe'
+              : arrival
+                ? 'Rencontrer le Conservateur'
+                : s.room < 0
+                  ? 'Consulter le plan'
+                  : 'Découvrir cet objet'}
           </Button>
           {status === '3d' && (
             <small>
@@ -266,12 +237,14 @@ export default function World() {
       </div>
       <div className="toolbar">
         {[
-          ['map', 'Plan du musée', 'map'],
-          ['orbit', 'Voyager', 'travel'],
-          ['box', 'Inventaire', 'inventory'],
-          ['book', 'Journal', 'journal'],
+          ['map', 'Mes quatre objets', 'discoveries'],
+          ['layers', 'Progression', 'teamProgress'],
         ].map(([icon, label, key]) => (
-          <button key={key} onClick={() => open(arrival ? 'intro' : key)}>
+          <button
+            disabled={!!trip}
+            key={key}
+            onClick={() => open(s.ended ? 'reunion' : arrival ? 'intro' : key)}
+          >
             <Icon name={icon} />
             {label}
           </button>

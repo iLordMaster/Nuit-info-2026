@@ -1,3 +1,4 @@
+import { assignEras, submitLesson } from '../discovery.js'
 import { fresh } from '../progress.js'
 import { advance, entry, validPlace, newCampaign } from './campaign.js'
 import { connectRoom } from './transport.js'
@@ -155,6 +156,8 @@ export class MissionRoom {
   }
   update() {
     this.view = {
+      assignments: this.meta?.get('assignments'),
+      deviceId: this.deviceId,
       hosting: this.hosting,
       id: this.id,
       code: this.code,
@@ -296,7 +299,22 @@ export class MissionRoom {
       ![2, 4].includes(this.roster.size)
     )
       return
-    this.meta.set('launched', true)
+    const members = [...this.roster.values()]
+    if (members.some((p) => !p.deviceId)) return
+    const assignments = this.meta.get('assignments')
+    if (assignments && members.some((p) => !assignments[p.deviceId])) {
+      this.message =
+        'Cette expédition appartient aux visiteurs du départ. Créez un nouveau salon pour une autre équipe.'
+      this.update()
+      return
+    }
+    this.doc.transact(() => {
+      if (!assignments) {
+        this.publish(newCampaign())
+        this.meta.set('assignments', assignEras(members))
+      }
+      this.meta.set('launched', true)
+    })
     this.save()
     let last = performance.now()
     this.clock = setInterval(() => {
@@ -311,14 +329,21 @@ export class MissionRoom {
   apply(id, action) {
     const player = this.roster.get(id)
     const previous = this.shared
-    const next = advance(previous, player, action, this.easy)
+    const assignments = this.meta.get('assignments')
+    const next = assignments
+      ? action?.type === 'quiz'
+        ? submitLesson(previous, player, action, assignments)
+        : previous
+      : advance(previous, player, action, this.easy)
     if (next !== this.shared) {
       this.doc.transact(() => {
         const completed =
           next.restored.length > previous.restored.length ||
           next.anomalies.length > previous.anomalies.length
         if (completed && player.deviceId) {
-          const mission = action.type === 'restore' ? action.id : action.era
+          const mission = ['restore', 'quiz'].includes(action.type)
+            ? action.id
+            : action.era
           this.progress.set(action.type + '/' + mission, {
             type: action.type,
             mission,

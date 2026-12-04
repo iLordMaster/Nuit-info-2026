@@ -1,3 +1,4 @@
+import { submitLesson } from './discovery.js'
 import { eras, exhibits, getEra, relics } from './data.js'
 export const SAVE_KEY = 'chronos.musee.solo.v1'
 export const fresh = () => ({
@@ -99,6 +100,8 @@ export function gameReducer(s, action) {
   const { type, id, era, easy } = action
   const a = relics.find((a) => a.id === id)
   switch (type) {
+    case 'quiz':
+      return submitLesson(s, s, action)
     case 'reset':
       return fresh()
     case 'begin':

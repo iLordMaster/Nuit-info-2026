@@ -1,6 +1,6 @@
 # CHRONOS — Le Musée de l’Humanité
 
-Aventure d’exploration et d’énigmes en français, en solo ou en équipe de deux à quatre sur Internet. Le jeu utilise React, Vite et Three.js. Une nouvelle équipe se retrouve dans le pavillon des inventions de 2046. Le Conservateur ouvre la fracture temporelle et chaque place conduit à une époque différente. Les quatre périodes restent accessibles par le portail. Les deux dernières appartiennent à un avenir de fiction.
+Aventure en français avec React, Vite et Three.js. Dans le salon, le Conservateur présente la mission. Au départ, chaque visiteur rejoint une époque différente tirée au sort. Les deux dernières époques appartiennent à un avenir de fiction.
 
 ## Jouer
 
@@ -19,9 +19,9 @@ Ouvrir l’adresse locale affichée. Pour essayer le jeu sur un téléphone du m
 
 1. Ouvrir le site CHRONOS en HTTPS. Dans **Jouer en équipe**, saisir son nom et choisir **Créer un salon**.
 2. Partager le lien d’invitation. Chaque ami l’ouvre dans son navigateur, saisit son nom et choisit **Rejoindre le salon**. Il est aussi possible d’ouvrir le site du jeu et de saisir le code du salon à six caractères.
-3. Avec deux ou quatre visiteurs connectés, l’hôte peut choisir **Lancer l’expédition**. Les places libres restent accessibles en cours de partie. Le bouton **Équipe** indique où sont les autres visiteurs.
+3. Avec deux ou quatre visiteurs connectés, l’hôte choisit **Commencer le jeu**. Les affectations aux époques sont enregistrées dans le document du salon.
 
-Chacun se déplace librement. Deux visiteurs qui explorent la même époque peuvent se voir dans le musée en 3D. Les vitrines, les objets, le journal et le score sont communs. Un joueur peut trouver un objet et un autre le réceptionner dans son époque.
+Chaque joueur découvre quatre objets et répond à deux questions par objet. Une fois toutes les fiches de l’équipe validées, les visiteurs se retrouvent au pavillon.
 
 L’hôte garde son onglet ouvert pendant la partie. Pour reprendre une expédition, revenir sur la même adresse, choisir son salon dans **Sauvegarde d’équipe**, puis cliquer sur **Rouvrir le salon** et partager la nouvelle invitation. Les joueurs du Grand Hall peuvent également rejoindre le salon depuis la liste des salons ouverts. Une ancienne sauvegarde d’équipe peut être importée depuis le même sélecteur.
 
@@ -29,21 +29,23 @@ Chaque salon dispose d’un document Yjs identifié de façon permanente. Il con
 
 ## Commandes
 
-- Se déplacer avec ZQSD, WASD ou les flèches. Les flèches gauche et droite tournent la caméra. Sur ordinateur, cliquer dans la vue capture la souris. Tourner la tête en déplaçant la souris, viser une pièce et cliquer pour ouvrir son atelier. Échap libère le pointeur et ouvre le menu. Sur écran tactile, glisser pour regarder et toucher une pièce pour l’examiner.
+- Se déplacer avec ZQSD, WASD ou les flèches. Les flèches gauche et droite tournent la caméra. Sur ordinateur, cliquer dans la vue capture la souris. Tourner la tête en déplaçant la souris, viser une pièce et cliquer pour ouvrir sa fiche. Échap libère le pointeur et ouvre le menu. Sur écran tactile, glisser pour regarder et toucher une pièce pour l’examiner.
 - Sur écran tactile, maintenir une flèche du pavé pour avancer, reculer ou se déplacer sur le côté.
 - Appuyer sur E ou sur le bouton d’interaction pour examiner la salle. Les vitrines, les tiroirs et les réserves répondent aussi au toucher dans la vue 3D.
 - Le plan propose une navigation directe entre les quatre ailes du musée. Il reste disponible lorsque la 3D ne peut pas être initialisée.
-- Échap ferme la fenêtre active ou met la visite en pause. Les options règlent le son, la narration française si une voix locale est disponible, les animations et la difficulté.
+- Échap ferme la fenêtre active ou met la visite en pause. Les options règlent le son, la narration française si une voix locale est disponible, et les animations.
 
 ## La mission
 
-1. Examiner le noyau temporel du hall de 2046 et rencontrer le Conservateur.
-2. Dans chaque salle, ouvrir le tiroir documentaire, réparer le mécanisme et authentifier son cartel. Les ateliers comprennent des séquences à assembler, des réglages, des photographies à redresser et des labyrinthes.
-3. Fouiller les réserves. Les huit objets déplacés peuvent être récupérés avant toute restauration. Lire la marque, choisir la destination dans l’inventaire, récupérer le colis dans le musée destinataire et l’installer dans la vitrine.
-4. Confronter l’archive suspecte de chaque époque à son document de contrôle. Seize expositions et quatre anomalies ouvrent la dernière vitrine et le bilan.
-5. Les quatre sceaux cachés ouvrent l’atelier d’origine. Une enquête photographique annexe, *Le Dernier Témoin*, est aussi accessible dans les archives.
+Sélectionner un objet dans la galerie ou depuis **Mes quatre objets**. La fiche contient les éléments nécessaires pour répondre aux deux questions. La progression de chaque visiteur est visible pendant la mission.
 
-Le journal et la progression sont enregistrés dans le stockage local du navigateur. En solo, le temps de mission exclut les pauses, les transits et le temps passé dans un onglet masqué. En équipe, le chronomètre est commun et continue pendant qu’un visiteur consulte un menu. Le mode découverte supprime les pénalités. Le score final inclut un bonus de rapidité et les objets facultatifs.
+### Les archives du Conservateur
+
+Après certaines découvertes, **Info ou intox ?** ouvre un fragment lié au thème de l’objet. Le joueur choisit si le document soutient l’affirmation, la contredit ou ne suffit pas pour conclure. La correction présente la portée du document et sa source originale. Un visiteur qui attend son équipe peut aussi ouvrir une archive dans **Progression**.
+
+Le navigateur appelle `GET /api/curator?archive=fusion` sur le domaine du jeu. Le service combine la fiche de référence de TIME VAULT et la reformulation de son générateur de défis. Seuls les identifiants prédéfinis de l’archive, le scénario et la difficulté sont transmis. La source de référence détermine le verdict.
+
+Le relais fonctionne avec Vite en développement et en prévisualisation. Pour une publication sur Vercel, déployer le projet depuis sa racine afin d’inclure la fonction **api/curator.js**. Sur un autre hébergement Node, monter ce gestionnaire sur **/api/curator**. Un hébergement qui sert uniquement **dist**, ainsi que l’édition HTML autonome, peuvent utiliser les quatre copies documentaires embarquées. [Documentation de TIME VAULT 2046](https://info-intox.onrender.com/docs)
 
 ## Compiler et vérifier
 

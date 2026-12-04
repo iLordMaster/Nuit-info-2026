@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Button, Icon, Title, useMuseum } from '../museum.jsx'
 import { eras, exhibits } from '../data.js'
+import { Projection } from '../Discovery.jsx'
 import { checkpoint } from './campaign.js'
 import { savedRooms } from './rooms.js'
 import './lobby.css'
@@ -131,8 +132,9 @@ export function Lobby() {
       <>
         <Title>Expédition en équipe</Title>
         <p>
-          De 2 à 4 visiteurs sur Internet. Explorez les salles à votre rythme et
-          rassemblez vos découvertes dans un journal commun.
+          Partez à deux ou à quatre. Chacun explore une époque différente.
+          Répondez aux questions des quatre objets de votre époque pour
+          retrouver votre équipe.
         </p>
         {location.protocol === 'file:' ? (
           <p className="keeper">
@@ -286,6 +288,7 @@ export function Lobby() {
   return (
     <>
       <Title>{team.room.name}</Title>
+      {!team.launched && <Projection />}
       <div className="team-code">
         <span>CODE DU SALON</span>
         <strong>{team.code}</strong>
@@ -338,7 +341,7 @@ export function Lobby() {
             {team.contributions.map((record) => (
               <li key={record.type + '/' + record.mission}>
                 {record.name} ·{' '}
-                {record.type === 'restore'
+                {['restore', 'quiz'].includes(record.type)
                   ? exhibits[record.mission].name
                   : 'Archive vérifiée · ' + eras[record.mission].period}
               </li>
@@ -355,24 +358,31 @@ export function Lobby() {
           {team.hosting
             ? ![2, 4].includes(team.players.length)
               ? 'Le départ se fait en binôme ou à quatre. En attente d’un visiteur.'
-              : 'Les autres visiteurs pourront aussi rejoindre la partie en cours.'
+              : 'Tout le monde est prêt. Le Conservateur attend votre signal.'
             : 'En attente du départ donné par l’hôte.'}
         </p>
       )}
       <div className="actions">
         {team.launched ? (
-          <Button kind="primary" icon="play" onClick={close}>
-            Reprendre la visite
-          </Button>
+          team.assignments?.[team.deviceId] ? (
+            <Button kind="primary" icon="play" onClick={close}>
+              Reprendre la visite
+            </Button>
+          ) : (
+            <p>Cette expédition est déjà en cours.</p>
+          )
         ) : (
           team.hosting && (
             <Button
               kind="primary"
               icon="play"
-              disabled={![2, 4].includes(team.players.length)}
+              disabled={
+                ![2, 4].includes(team.players.length) ||
+                team.players.some((p) => !p.deviceId)
+              }
               onClick={() => party.launch()}
             >
-              Lancer l’expédition
+              Commencer le jeu
             </Button>
           )
         )}

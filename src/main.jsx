@@ -11,6 +11,7 @@ import { MuseumContext, Icon } from './museum.jsx'
 import { Home, Header } from './Home.jsx'
 import Panels from './Panels.jsx'
 import World from './World.jsx'
+import { TeamAlerts } from './coop/TeamAlerts.jsx'
 import { gameReducer, SAVE_KEY, restoreSave } from './progress.js'
 import { ambience, speak, tone } from './audio.js'
 import './musee.css'
@@ -163,18 +164,6 @@ function App() {
     party,
     dispatch,
   ])
-  useEffect(() => {
-    if (
-      !party &&
-      state.restored.length === 16 &&
-      state.anomalies.length === 4 &&
-      !state.ended
-    ) {
-      dispatch({ type: 'end' })
-      stackSet([{ type: 'finale' }])
-      beep('success')
-    }
-  }, [state.restored.length, state.anomalies.length, state.ended, party])
   async function connectTeam(options) {
     const { MissionRoom } = await import('./coop/session.js')
     setParty(
@@ -198,25 +187,29 @@ function App() {
       party.close()
     }
   }, [party])
-  const [teamArrival, setTeamArrival] = useState(false)
   const joinedMission = team?.status === 'ready' && team.launched
   useEffect(() => {
     if (joinedMission) {
       setScreen('game')
       setTrip(null)
-      const firstVisit =
-        !team.state.ended &&
-        team.state.restored.length === 0 &&
-        team.state.notes.length === 0
-      setTeamArrival(firstVisit)
-      prefer(Math.max(0, ['h', 'g1', 'g2', 'g3'].indexOf(team.id)))
-      stackSet(firstVisit ? [] : [{ type: 'hall' }])
+      const assignment = team.assignments?.[team.deviceId]
+      if (!assignment) {
+        stackSet([{ type: 'lobby' }])
+        return
+      }
+      prefer(assignment.era)
+      if (!team.state.ended) setTrip({ era: assignment.era })
+      stackSet([])
       window.scrollTo(0, 0)
     }
-  }, [joinedMission])
+  }, [joinedMission, team?.assignments?.[team.deviceId]?.era])
   useEffect(() => {
-    if (joinedMission && team?.state.ended) stackSet([{ type: 'finale' }])
-  }, [joinedMission, team?.state.ended])
+    if (screen === 'game' && state.ended) {
+      setTrip(null)
+      if (party) dispatch({ type: 'travel', era: 0 })
+      stackSet([{ type: 'reunion' }])
+    }
+  }, [screen, state.ended, party])
   useEffect(() => {
     if (team?.status === 'closed') {
       setScreen('home')
@@ -244,9 +237,10 @@ function App() {
     close()
     window.scrollTo(0, 0)
     if (!state.started) prefer(era ?? 0)
-    else if (era !== undefined) travelTo(era)
+    else if (!party && era !== undefined && !state.ended) travelTo(era)
   }
   function travelTo(era) {
+    if (party && era !== team?.assignments?.[team.deviceId]?.era) return
     close()
     setScreen('game')
     setTrip({ era })
@@ -254,10 +248,9 @@ function App() {
   }
   const land = useCallback(() => {
     if (!trip) return
-    setTeamArrival(false)
     dispatch({ type: state.started ? 'travel' : 'begin', era: trip.era })
     setTrip(null)
-    stackSet([{ type: 'hall' }])
+    stackSet([])
   }, [trip, state.started])
   useEffect(() => {
     if (!trip) return
@@ -321,7 +314,7 @@ function App() {
     land,
     travelTo,
     goRoom,
-    arrival: !state.started || (!!party && teamArrival),
+    arrival: state.ended || !state.started,
     preferred,
     announce,
     beep,
@@ -339,6 +332,9 @@ function App() {
         {screen === 'home' ? <Home /> : <World />}
       </main>
       {panel && <Panels panel={panel} />}
+      {joinedMission && team.assignments?.[team.deviceId] && (
+        <TeamAlerts key={team.room.id} team={team} hasPanel={!!panel} />
+      )}
       <div
         className={'toast' + (toast && !depth ? ' show' : '')}
         role="status"

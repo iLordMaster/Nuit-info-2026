@@ -1,0 +1,54 @@
+{
+  "fusion": {
+    "key": "fusion",
+    "claim": "Dès 2045, une centrale à fusion nucléaire alimente une ville entière en électricité.",
+    "fragment": "Cette source rapporte qu’une expérience de fusion a produit plus d’énergie de fusion (3,15 MJ) que l’énergie laser envoyée sur la cible (2,05 MJ).",
+    "generated": true,
+    "hint": "Cette donnée montre un dépassement de seuil de fusion, mais elle ne parle pas d’une centrale ou d’une production continue.",
+    "verdict": "insuffisant",
+    "finding": "Une vraie première : le 5 décembre 2022, une expérience a produit plus d'énergie de fusion (3,15 MJ) que l'énergie laser envoyée sur la cible (2,05 MJ).",
+    "limit": "Le ministère lui-même écrit qu'il reste de nombreux progrès à faire avant d'alimenter des logements. Une expérience ponctuelle n'est pas une centrale, et rien n'annonce une ville alimentée en 2045.",
+    "source": "DOE National Laboratory Makes History by Achieving Fusion Ignition",
+    "publisher": "U.S. Department of Energy — communiqué de presse",
+    "url": "https://www.energy.gov/articles/doe-national-laboratory-makes-history-achieving-fusion-ignition"
+  },
+  "sante": {
+    "key": "sante",
+    "claim": "La vaccination contre le papillomavirus (HPV) réduit le risque de cancer invasif du col de l'utérus.",
+    "fragment": "Un suivi national en Suède de 1,7 million de jeunes femmes de 10 à 30 ans, de 2006 à 2017, a comparé le nombre de cancers invasifs du col chez celles qui ont reçu le vaccin HPV et celles qui ne l’ont pas reçu.",
+    "generated": true,
+    "hint": "Concentre-toi sur les chiffres de fréquence des cancers et le fait que la comparaison est faite sur la même population et la même période.",
+    "verdict": "soutient",
+    "finding": "Sur près de 1,7 million de Suédoises suivies de 2006 à 2017, le cancer invasif du col est deux fois moins fréquent chez les vaccinées (47 contre 94 cas pour 100 000), et encore moins quand la vaccination a eu lieu avant 17 ans.",
+    "limit": "C'est une étude d'observation : elle montre une association forte, ajustée sur de nombreux facteurs, mais pas un essai tiré au sort. Elle concerne le vaccin quadrivalent et des femmes de moins de 31 ans.",
+    "source": "HPV Vaccination and the Risk of Invasive Cervical Cancer",
+    "publisher": "Jiayao Lei, Alexander Ploner, K. Miriam Elfström et al. — New England Journal of Medicine 383(14), 1340-1348 (doi:10.1056/NEJMoa1917338)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32997908/"
+  },
+  "essai": {
+    "key": "essai",
+    "claim": "Ce vaccin protège 100 % des personnes vaccinées.",
+    "fragment": "Des cas de Covid-19 sont survenus chez des personnes vaccinées (8 cas) : l'efficacité mesurée est de 95 %, pas de 100 %.",
+    "generated": false,
+    "hint": "",
+    "verdict": "contredit",
+    "finding": "Des cas de Covid-19 sont survenus chez des personnes vaccinées (8 cas) : l'efficacité mesurée est de 95 %, pas de 100 %.",
+    "limit": "Une efficacité de 95 % reste très élevée : la source contredit le « 100 % », pas l'efficacité du vaccin.",
+    "source": "Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine",
+    "publisher": "Fernando P. Polack, Stephen J. Thomas, Nicholas Kitchin et al. — The New England Journal of Medicine 383(27), 2603-2615 (doi:10.1056/NEJMoa2034577)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745181/"
+  },
+  "facade": {
+    "key": "facade",
+    "claim": "Cette façade réduit la température de 8 °C dans toutes les classes.",
+    "fragment": "Des mesures dans une école belge montrent que la ventilation nocturne et la climatisation indirecte offrent un bon confort d’été, sauf en cas de canicules ou d’occupation élevée.",
+    "generated": true,
+    "hint": "Les mesures existent, mais elles ne comparent pas les salles avec et sans façade et ne quantifient pas une baisse de 8 °C.",
+    "verdict": "insuffisant",
+    "finding": "De vraies mesures, dans un bâtiment d'enseignement belge refroidi notamment par ventilation nocturne : le confort d'été y est jugé bon, sauf pendant les canicules ou en forte occupation.",
+    "limit": "Ce n'est pas cette façade, et l'étude ne compare pas des classes avec et sans façade : elle ne mesure aucune baisse de 8 °C. Elle rappelle même une limite (canicules, forte occupation).",
+    "source": "Ventilative Cooling in a School Building: Evaluation of the Measured Performances",
+    "publisher": "Hilde Breesch, Bart Merema, Alexis Versele — Fluids 3(4), 68, MDPI (doi:10.3390/fluids3040068)",
+    "url": "https://www.mdpi.com/2311-5521/3/4/68"
+  }
+}

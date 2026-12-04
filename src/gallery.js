@@ -909,11 +909,11 @@ export function mountGallery(
       const label = target
         ? {
             document: 'Lire le document',
-            reserve: 'Fouiller la réserve',
-            label: 'Authentifier le cartel',
+            reserve: 'Lire la fiche',
+            label: 'Lire la fiche',
             bench: 'Examiner ' + exhibits[target.id]?.name,
             intro: 'Rencontrer le Conservateur',
-            hall: 'Consulter le Conservateur',
+            hall: 'Voir les objets',
           }[target.kind]
         : ''
       if (label !== aimed) {
