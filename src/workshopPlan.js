@@ -182,6 +182,9 @@ export function mountWorkshopPlan(canvas, context) {
   frame = requestAnimationFrame(draw)
   return {
     actNearby,
+    aimedExhibit() {
+      return target?.id
+    },
     move(code, down) {
       if (down) keys.add(code)
       else keys.delete(code)

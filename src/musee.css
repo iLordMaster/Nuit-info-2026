@@ -606,7 +606,8 @@ footer button:hover {
   color: var(--gold);
 }
 /* Exhibition dossiers, menus and instruments */
-.has-modal {
+.has-modal,
+body:has(.future-guide[open]) {
   overflow: hidden;
 }
 dialog {
@@ -992,6 +993,46 @@ dialog::backdrop {
   min-height: 39px;
   background: #0d1219ac;
   font-size: 14px;
+}
+.game-top .future-guide-trigger {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #151b20f0;
+}
+.future-guide-trigger kbd {
+  margin-left: 4px;
+  color: var(--gold);
+}
+dialog.future-guide {
+  width: min(56rem, 95vw);
+  max-width: 95vw;
+  height: 90vh;
+  max-height: 90dvh;
+  border: 0;
+  border-radius: 14px;
+  background: #0b1535;
+  overflow: hidden;
+}
+.future-guide[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.future-guide .panel-bar {
+  padding: 8px 16px;
+}
+.future-guide h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.future-guide iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0b1535;
+  color-scheme: dark;
 }
 .readouts {
   display: flex;
@@ -2006,6 +2047,9 @@ progress::-webkit-progress-value {
   .game-location {
     top: 72px;
     left: 4%;
+  }
+  .game-top:has(.future-guide-trigger) + .game-location {
+    top: 120px;
   }
   .game-location h2 {
     font-size: 29px;

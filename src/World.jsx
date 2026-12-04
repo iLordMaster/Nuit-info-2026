@@ -103,6 +103,19 @@ export default function World() {
     }
   }, [status, arrival, s.era])
   const controls = status === 'illustration' ? plan : engine
+  const showFutureGuide = !arrival && !trip && !!exhibits[s.room]?.guideName
+  function openFutureGuide() {
+    open('futureGuide', { id: controls.current?.aimedExhibit() })
+  }
+  function guideShortcut(e) {
+    if (
+      showFutureGuide && !depth && e.key.toLowerCase() === 'g' &&
+      !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey
+    ) {
+      e.preventDefault()
+      openFutureGuide()
+    }
+  }
   const guide = visitGuide(s)
   useEffect(() => {
     engine.current?.markDestination(guide.id)
@@ -117,7 +130,7 @@ export default function World() {
       ? 'Hall central'
       : exhibits[s.room].name
   return (
-    <section id="game" aria-label="Exploration du musée">
+    <section id="game" aria-label="Exploration du musée" onKeyDown={guideShortcut}>
       <div
         className="world-frame"
         style={{
@@ -142,6 +155,7 @@ export default function World() {
           <canvas
             ref={planCanvas}
             className="walking-plan ready"
+            tabIndex={0}
             aria-label="Plan de déplacement. Marchez jusqu’aux pièces dorées avec les flèches."
           />
         )}
@@ -176,6 +190,18 @@ export default function World() {
               4 objets
             </span>
           </div>
+          {showFutureGuide && (
+            <Button
+              icon="book"
+              className="future-guide-trigger"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="G"
+              onClick={openFutureGuide}
+            >
+              Le Guide du futur{' '}
+              <kbd className="desktop-look" aria-hidden="true">G</kbd>
+            </Button>
+          )}
         </div>
         <div className="game-location">
           <span className="meta">

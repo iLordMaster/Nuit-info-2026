@@ -39,6 +39,12 @@ Chaque salon dispose d’un document Yjs identifié de façon permanente. Il con
 
 Le plan récapitule les étapes de chaque vitrine. Suivez le repère doré à pied, puis intervenez à portée de main avec un clic, un toucher ou la touche E. Les anneaux verts et les coches indiquent les travaux terminés. Les pièces installées restent visibles. Sur les appareils sans WebGL, le plan de déplacement conserve les distances et les interventions locales.
 
+### Le Guide du futur
+
+Dans les ailes de 2027–2036 et 2037–2046, **Le Guide du futur** ouvre Musée 2046. Visez un objet à portée ou ouvrez le guide depuis sa fiche pour lire son analyse. Sur le plan de déplacement, approchez-vous d’une pièce active. Sans objet ciblé, le guide affiche la liste des collections. La touche **G** ouvre le guide depuis la vue de jeu, même lorsque la souris est capturée.
+
+Le guide nécessite une connexion. **Fermer** vous ramène à votre atelier. Échap ferme la fenêtre lorsque le focus est dans CHRONOS. Pour gérer Échap dans l’iframe, l’application hébergée doit envoyer au parent le message `{ type: 'musee2046:close' }`.
+
 ### Les archives du Conservateur
 
 Après certaines découvertes, **Info ou intox ?** ouvre un fragment lié au thème de l’objet. Le joueur choisit si le document soutient l’affirmation, la contredit ou ne suffit pas pour conclure. La correction présente la portée du document et sa source originale. Un visiteur qui attend son équipe peut aussi ouvrir une archive dans **Progression**.

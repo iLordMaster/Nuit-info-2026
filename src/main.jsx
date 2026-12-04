@@ -11,6 +11,7 @@ import { MuseumContext, Icon } from './museum.jsx'
 import { Home, Header } from './Home.jsx'
 import Panels from './Panels.jsx'
 import World from './World.jsx'
+import FutureGuide from './FutureGuide.jsx'
 import { TeamAlerts } from './coop/TeamAlerts.jsx'
 import { gameReducer, SAVE_KEY, restoreSave } from './progress.js'
 import { ambience, speak, tone } from './audio.js'
@@ -76,8 +77,10 @@ function App() {
     noticeTimer = useRef()
   const depth = stack.length,
     panel = stack.at(-1)
-  const close = () => stackSet([]),
-    back = () => stackSet((a) => a.slice(0, -1))
+  const guideOpen = panel?.type === 'futureGuide'
+  const museumPanel = guideOpen ? stack.at(-2) : panel
+  const close = () => stackSet([])
+  const back = useCallback(() => stackSet((a) => a.slice(0, -1)), [])
   const open = (type, params = {}) =>
       stackSet((a) => [...a, { type, ...params }]),
     replace = (type, params = {}) =>
@@ -320,7 +323,8 @@ function App() {
       <main id="main" tabIndex="-1">
         {screen === 'home' ? <Home /> : <World />}
       </main>
-      {panel && <Panels panel={panel} />}
+      {museumPanel && <Panels panel={museumPanel} />}
+      {guideOpen && <FutureGuide id={panel.id} onClose={back} />}
       {joinedMission && team.assignments?.[team.deviceId] && (
         <TeamAlerts key={team.room.id} team={team} sound={prefs.sound} hasPanel={!!panel} />
       )}

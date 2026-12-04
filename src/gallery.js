@@ -968,6 +968,9 @@ export function mountGallery(
   window.addEventListener('blur', blur)
   document.addEventListener('visibilitychange', wake)
   const api = {
+    aimedExhibit() {
+      return pick(center)?.id
+    },
     go(id, force = false) {
       if (zone === id && !force) return
       zone = id

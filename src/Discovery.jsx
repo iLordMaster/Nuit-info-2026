@@ -38,6 +38,15 @@ export function Lesson({ id }) {
       />
       <Title>{exhibits[id].name}</Title>
       <p>{exhibitLesson(id).description}</p>
+      {state.started && !state.ended && state.room === id && exhibits[id].guideName && (
+        <Button
+          icon="book"
+          aria-haspopup="dialog"
+          onClick={() => open('futureGuide', { id })}
+        >
+          Le Guide du futur
+        </Button>
+      )}
       <strong>
         {done ? '✓ Atelier terminé' : workshops[id][stageOf(state, id)].label}
       </strong>

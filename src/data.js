@@ -248,6 +248,7 @@ export const exhibits = [
   },
   {
     name: 'L’oreille interprète',
+    guideName: 'Écouteurs à traduction universelle',
     item: 'Partition des voix',
     text: 'Dans le scénario de 2031, les écouteurs détectent la parole, traduisent le message puis le restituent. Une linguiste a laissé ce trajet à côté du module manquant.',
     type: 'order',
@@ -264,6 +265,7 @@ export const exhibits = [
   },
   {
     name: 'La ville électrique',
+    guideName: 'Ville entièrement électrique',
     item: 'Plan du réseau urbain',
     text: 'La ville miniature dispose de neuf unités fictives. Le tram en reçoit quatre, les maisons trois et la réserve deux. L’impact du réseau dépend aussi de la manière dont l’électricité est produite.',
     type: 'dial',
@@ -281,6 +283,7 @@ export const exhibits = [
   },
   {
     name: 'Le dossier Aurore',
+    guideName: 'Traitement révolutionnaire contre le cancer',
     item: 'Chronologie de la recherche',
     text: 'Le musée imagine en 2034 des traitements plus ciblés pour certains cancers. Le dossier relie l’immunothérapie de 2011, l’essai vaccinal de 2023 et le programme fictif Aurore de 2034.',
     type: 'order',
@@ -297,6 +300,7 @@ export const exhibits = [
   },
   {
     name: 'L’habitat lunaire',
+    guideName: 'Base lunaire permanente',
     item: 'Carte du rover',
     text: 'Dans cette base imaginée pour 2035, le rover rapporte une cartouche de navigation. Les dalles hachurées du plan représentent des cratères. Le fanion marque le sas de réception.',
     type: 'maze',
@@ -312,6 +316,7 @@ export const exhibits = [
   },
   {
     name: 'La clé du chiffrement',
+    guideName: 'Déchiffrement du système RSA par un ordinateur quantique',
     item: 'Note du mathématicien',
     text: 'La serrure pédagogique attend les deux facteurs premiers de 35, du plus petit au plus grand, puis le nombre de facteurs. Cette petite maquette illustre une idée mathématique. Les méthodes de chiffrement reposent sur des problèmes différents.',
     type: 'dial',
@@ -329,6 +334,7 @@ export const exhibits = [
   },
   {
     name: 'Le passage virtuel',
+    guideName: 'Métavers immersif de nouvelle génération',
     item: 'Plan du monde simulé',
     text: 'La sortie d’un labyrinthe virtuel a disparu de l’affichage. Le plan de secours conserve les murs hachurés et la position du fanion. Le portail s’ouvrira lorsque votre double atteindra cette case.',
     type: 'maze',
@@ -344,6 +350,7 @@ export const exhibits = [
   },
   {
     name: 'La pensée en mouvement',
+    guideName: 'Puce cérébrale à interface neuronale avancée',
     item: 'Croquis du bras d’assistance',
     text: 'Une interface fictive décode un signal, le traduit en commande et actionne un bras d’assistance. Le croquis précise trois étapes : captation, décodage, mouvement.',
     type: 'order',
@@ -360,6 +367,7 @@ export const exhibits = [
   },
   {
     name: 'Le calcul quantique',
+    guideName: 'Ordinateur quantique de nouvelle génération',
     item: 'Plan de suspension',
     text: 'Les étages de la machine abritent câbles et composants refroidis. Le plan a été découpé en quatre. Le cartel rappelle que l’avantage du calcul quantique dépend du problème traité.',
     type: 'tiles',
