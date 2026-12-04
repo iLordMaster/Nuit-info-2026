@@ -177,7 +177,9 @@ function App() {
   }, [state.restored.length, state.anomalies.length, state.ended, party])
   async function connectTeam(options) {
     const { MissionRoom } = await import('./coop/session.js')
-    setParty(await MissionRoom.connect({ ...options, easy: personalPrefs.easy }))
+    setParty(
+      await MissionRoom.connect({ ...options, easy: personalPrefs.easy }),
+    )
   }
   function leaveTeam(reopen = false) {
     party?.close()
@@ -196,12 +198,19 @@ function App() {
       party.close()
     }
   }, [party])
+  const [teamArrival, setTeamArrival] = useState(false)
   const joinedMission = team?.status === 'ready' && team.launched
   useEffect(() => {
     if (joinedMission) {
       setScreen('game')
       setTrip(null)
-      stackSet([{ type: 'hall' }])
+      const firstVisit =
+        !team.state.ended &&
+        team.state.restored.length === 0 &&
+        team.state.notes.length === 0
+      setTeamArrival(firstVisit)
+      prefer(Math.max(0, ['h', 'g1', 'g2', 'g3'].indexOf(team.id)))
+      stackSet(firstVisit ? [] : [{ type: 'hall' }])
       window.scrollTo(0, 0)
     }
   }, [joinedMission])
@@ -245,6 +254,7 @@ function App() {
   }
   const land = useCallback(() => {
     if (!trip) return
+    setTeamArrival(false)
     dispatch({ type: state.started ? 'travel' : 'begin', era: trip.era })
     setTrip(null)
     stackSet([{ type: 'hall' }])
@@ -311,6 +321,7 @@ function App() {
     land,
     travelTo,
     goRoom,
+    arrival: !state.started || (!!party && teamArrival),
     preferred,
     announce,
     beep,

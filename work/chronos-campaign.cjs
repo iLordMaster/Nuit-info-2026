@@ -12,7 +12,7 @@ const assert=require('node:assert/strict')
  async function room(id){await click('Plan du musée',true);await click(directions[id%4]+' '+exhibits[id].name,true);await click('Examiner la vitrine',true)}
  async function hall(){await click('Plan du musée',true);await click('Centre Hall central',true);await click('Le Conservateur',true)}
  try{
- await p.goto(process.argv.includes('--portable')?require('node:url').pathToFileURL(require('node:path').resolve('outputs/Jouer-CHRONOS.html')).href:'http://127.0.0.1:5174/',{waitUntil:'networkidle'});await click('Commencer l’aventure',true);await click('Examiner le noyau',true);await click('Commencer la mission',true);await p.getByRole('heading',{name:'Le Conservateur',exact:true}).waitFor();await close()
+ await p.goto(process.argv.includes('--portable')?require('node:url').pathToFileURL(require('node:path').resolve('outputs/Jouer-CHRONOS.html')).href:'http://127.0.0.1:5174/',{waitUntil:'networkidle'});await click('Commencer l’aventure',true);await click('Rencontrer le Conservateur',true);await click('Commencer la mission',true);await p.getByRole('heading',{name:'Le Conservateur',exact:true}).waitFor();await close()
  for(let era=0;era<4;era++){
    if(era)await travel(era)
    for(let w=0;w<4;w++){
@@ -27,7 +27,7 @@ const assert=require('node:assert/strict')
      if(e.type==='order')for(const step of e.steps)await p.locator('.stock').getByRole('button',{name:step,exact:true}).click()
      if(e.type==='tiles')for(const [i,k] of [3,1,2,3].entries())for(let j=0;j<k;j++)await p.locator('.tiles button').nth(i).click()
      if(e.type==='maze')for(const move of (id===11?['Droite','Bas','Bas','Droite','Droite','Bas','Droite','Bas']:['Droite','Bas','Droite','Droite','Bas','Bas','Droite','Bas']))await p.locator('.maze-controls').getByRole('button',{name:move,exact:true}).click()
-     await click('Tester le montage',true);await row('Corriger le cartel');await p.locator('.choices button').nth(e.correct).click()
+     await click('Tester le montage',true);await row('Corriger le cartel');if(id===3){await p.getByLabel('Année du cartel').focus();await p.keyboard.press('Home');for(let k=0;k<7;k++)await p.keyboard.press('ArrowRight');await click('Graver cette date',true)}else{await p.locator('.choices button').nth(e.correct).click();await click('Sceller le cartel',true)}
      if(!relics.some(a=>a.to===id)){await click('Restaurer l’exposition',true);await p.getByRole('heading',{name:/restaurée/}).waitFor()}
      await close()
      if(a){await click('Inventaire',true);await row(a.name);if(id===0)await click(eras[(getEra(a.to)+1)%4].period,true);await click(eras[getEra(a.to)].period,true);await close()}

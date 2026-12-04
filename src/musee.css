@@ -2338,3 +2338,168 @@ progress::-webkit-progress-value {
   font: 11px/1.45 var(--mono);
   color: var(--muted);
 }
+
+.museum-aim {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+.museum-aim i {
+  width: 6px;
+  height: 6px;
+  border: 1px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 3px black;
+  background: #12191a88;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.museum-aim.focused i {
+  transform: scale(1.8);
+  background: var(--gold);
+}
+.museum-aim span {
+  position: absolute;
+  top: 1rem;
+  white-space: nowrap;
+  max-width: 80vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #101519eb;
+  border: 1px solid #6d6758;
+  padding: 0.27rem 0.65rem;
+  color: #fff3db;
+  font-size: 0.82rem;
+}
+.touch-look {
+  display: none;
+}
+@media (pointer: coarse) {
+  .desktop-look,
+  .museum-aim {
+    display: none;
+  }
+  .touch-look {
+    display: inline;
+  }
+}
+.world-frame:has(canvas:fullscreen) canvas {
+  cursor: none;
+}
+
+.fracture-slits {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fracture-slits b {
+  width: 25%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: translateY(45%);
+}
+.stage-1 .fracture-slits b,
+.stage-2 .fracture-slits b {
+  animation: era-reveal 1s ease both;
+}
+@keyframes era-reveal {
+  to {
+    opacity: 0.68;
+    transform: translateY(0);
+  }
+}
+.dating-desk {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(125deg, #303530, #101b1a);
+  border: 1px solid #728174;
+  border-radius: 8px;
+}
+.dating-desk output {
+  font: 42px var(--mono);
+  letter-spacing: 0.15em;
+  color: #e8dca7;
+}
+.dating-desk input {
+  width: 100%;
+  accent-color: var(--gold);
+  min-height: 30px;
+}
+.year-ends {
+  display: flex;
+  justify-content: space-between;
+  font: 12px var(--mono);
+}
+.proof-desk .choices button[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #393124;
+}
+.suspect-file {
+  position: relative;
+  background: #ded2b4;
+  color: #272925;
+  padding: 20px;
+  border-left: 5px solid #b76448;
+}
+.suspect-file blockquote {
+  background: none;
+  color: inherit;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+.suspect-file b {
+  display: inline-block;
+  transform: rotate(-4deg);
+  border: 2px solid #8f4032;
+  padding: 3px 7px;
+  font: 12px var(--mono);
+  color: #8f4032;
+}
+.collection-seal {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: #141b20ed;
+  border: double 4px var(--seal);
+  color: var(--seal);
+  border-radius: 50%;
+  padding: 14px;
+  animation: stamp-in 0.48s ease-out both;
+}
+.collection-seal span {
+  font: 10px var(--mono);
+  position: static;
+}
+.collection-seal svg {
+  position: static;
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.55) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-seal,
+  .fracture-slits b {
+    animation-duration: 0.01s !important;
+  }
+}
+
+.instrument-face{padding:18px 22px;min-height:110px;background-position:center;background-size:cover;border:1px solid var(--line);border-left:4px solid var(--instrument);box-shadow:inset 0 -2px var(--instrument)}
+.instrument-face small,.instrument-face span{font:12px var(--mono);color:#e4ded2}.instrument-face h2{margin:6px 0}
+.instrument-order{--instrument:#7ab5a7}.instrument-tiles{--instrument:#b5a4d4}.instrument-dial{--instrument:#dfac72}.instrument-maze{--instrument:#90b7d8}

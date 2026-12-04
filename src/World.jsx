@@ -5,19 +5,58 @@ import { art, eraArt, exhibitArt } from './visuals.js'
 import { timeLabel } from './progress.js'
 export default function World() {
   const m = useMuseum(),
-    { state: s, open, dispatch, prefs, depth, trip, land, party, team } = m
+    {
+      state: s,
+      open,
+      dispatch,
+      prefs,
+      depth,
+      trip,
+      land,
+      party,
+      team,
+      arrival,
+    } = m
   const canvas = useRef(),
     engine = useRef(),
     latest = useRef(m)
   latest.current = m
   const [status, setStatus] = useState('chargement'),
-    [near, setNear] = useState(null)
+    [near, setNear] = useState(null),
+    [aim, setAim] = useState('')
+  const greeted = useRef(false)
+  useEffect(() => {
+    if (!arrival) {
+      greeted.current = false
+      return
+    }
+    if (!team || depth || trip || greeted.current || status === 'chargement')
+      return
+    const timer = setTimeout(() => {
+      greeted.current = true
+      latest.current.open('intro')
+    }, 9000)
+    return () => clearTimeout(timer)
+  }, [arrival, !!team, depth, trip, status])
   function interact(id, kind) {
     const { state, open, dispatch } = latest.current
-    if (!state.started) open('intro')
+    if (latest.current.arrival) {
+      greeted.current = true
+      open('intro')
+    } else if (kind === 'hall') open('hall')
     else if ((id ?? state.room) >= 0) {
       const target = id ?? state.room
-      if (kind === 'document') {
+      if (kind === 'bench' || kind === 'label') {
+        if (!state.notes.includes(target)) {
+          dispatch({ type: 'note', id: target })
+          open('document', { id: target })
+        } else if (
+          state.restored.includes(target) ||
+          (kind === 'bench' ? state.repairs : state.labels).includes(target)
+        )
+          open('exhibit', { id: target })
+        else open(kind, { id: target })
+      } else if (kind === 'document') {
         dispatch({ type: 'note', id: target })
         open('document', { id: target })
       } else open(kind === 'reserve' ? 'reserve' : 'exhibit', { id: target })
@@ -33,7 +72,12 @@ export default function World() {
         const current = latest.current
         engine.current = mountGallery(canvas.current, {
           era: s.era,
-          arrival: !s.started,
+          arrival,
+          onAim: setAim,
+          onPause: () => {
+            if (!latest.current.depth && !latest.current.trip)
+              latest.current.open('pause')
+          },
           room: current.state.room,
           restored: current.state.restored,
           party: current.party,
@@ -54,7 +98,7 @@ export default function World() {
       engine.current?.dispose()
       engine.current = null
     }
-  }, [s.era, s.started, dispatch, party])
+  }, [s.era, arrival, dispatch, party])
   useEffect(() => {
     engine.current?.setActive(!depth && !trip)
   }, [depth, trip])
@@ -67,8 +111,8 @@ export default function World() {
   useEffect(() => {
     engine.current?.restore(s.restored)
   }, [s.restored, status])
-  const area = !s.started
-    ? 'Hall d’accueil'
+  const area = arrival
+    ? 'Pavillon des inventions'
     : s.room < 0
       ? 'Hall central'
       : exhibits[s.room].name
@@ -79,7 +123,7 @@ export default function World() {
         style={{
           backgroundImage:
             'url(' +
-            (!s.started
+            (arrival
               ? art('hall')
               : s.room < 0
                 ? eraArt(s.era)
@@ -88,13 +132,22 @@ export default function World() {
         }}
       >
         <canvas
-          key={s.era + '-' + s.started}
+          key={s.era + '-' + arrival}
           ref={canvas}
           className={status === '3d' ? 'ready' : ''}
           tabIndex={0}
           aria-label="Vue du musée. Déplacez-vous avec les flèches, ZQSD ou WASD. Glissez pour regarder."
         />
         <div className="frame-shade" />
+        {status === '3d' && !depth && !trip && (
+          <div
+            className={'museum-aim ' + (aim ? 'focused' : '')}
+            aria-hidden="true"
+          >
+            <i />
+            {aim && <span>{aim}</span>}
+          </div>
+        )}
         <div className="game-top">
           {team ? (
             <Button icon="radio" onClick={() => open('lobby')}>
@@ -118,7 +171,7 @@ export default function World() {
         </div>
         <div className="game-location">
           <span className="meta">
-            {!s.started
+            {arrival
               ? 'MUSÉE DE L’HUMANITÉ · 2046'
               : eras[s.era].period +
                 '  /  ' +
@@ -128,8 +181,8 @@ export default function World() {
           </span>
           <h2>{area}</h2>
           <p>
-            {!s.started
-              ? 'Un objet suspendu au centre du hall trouble les horloges.'
+            {arrival
+              ? 'Le prototype d’aérocar flotte devant vous. Le Conservateur attend près du noyau.'
               : s.room < 0
                 ? 'Choisissez une aile du musée ou consultez le Conservateur.'
                 : s.restored.includes(s.room)
@@ -167,8 +220,8 @@ export default function World() {
             icon="scan"
             onClick={() => interact(undefined, near)}
           >
-            {!s.started
-              ? 'Examiner le noyau'
+            {arrival
+              ? 'Rencontrer le Conservateur'
               : s.room < 0
                 ? 'Le Conservateur'
                 : near === 'reserve'
@@ -177,7 +230,16 @@ export default function World() {
                     ? 'Lire le document'
                     : 'Examiner la vitrine'}
           </Button>
-          {status === '3d' && <small>Glissez pour regarder</small>}
+          {status === '3d' && (
+            <small>
+              <span className="desktop-look">
+                Cliquez dans la vue pour viser · Échap pour le menu
+              </span>
+              <span className="touch-look">
+                Glissez pour regarder · Touchez un objet
+              </span>
+            </small>
+          )}
           {status === 'illustration' && (
             <small>Visite illustrée · navigation par le plan</small>
           )}
@@ -209,7 +271,7 @@ export default function World() {
           ['box', 'Inventaire', 'inventory'],
           ['book', 'Journal', 'journal'],
         ].map(([icon, label, key]) => (
-          <button key={key} onClick={() => open(!s.started ? 'intro' : key)}>
+          <button key={key} onClick={() => open(arrival ? 'intro' : key)}>
             <Icon name={icon} />
             {label}
           </button>

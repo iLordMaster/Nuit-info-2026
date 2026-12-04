@@ -293,7 +293,7 @@ export class MissionRoom {
       !this.hosting ||
       this.status !== 'ready' ||
       this.launched ||
-      this.roster.size < 2
+      ![2, 4].includes(this.roster.size)
     )
       return
     this.meta.set('launched', true)

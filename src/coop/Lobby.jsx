@@ -131,14 +131,13 @@ export function Lobby() {
       <>
         <Title>Expédition en équipe</Title>
         <p>
-          De 2 à 4 visiteurs sur Internet. Explorez les salles à votre
-          rythme et rassemblez vos découvertes dans un journal commun.
+          De 2 à 4 visiteurs sur Internet. Explorez les salles à votre rythme et
+          rassemblez vos découvertes dans un journal commun.
         </p>
         {location.protocol === 'file:' ? (
           <p className="keeper">
-            Pour jouer à plusieurs, ouvrez CHRONOS en ligne
-            sur le site HTTPS du musée. L’édition HTML hors connexion
-            permet de jouer en solo.
+            Pour jouer à plusieurs, ouvrez CHRONOS en ligne sur le site HTTPS du
+            musée. L’édition HTML hors connexion permet de jouer en solo.
           </p>
         ) : (
           <>
@@ -354,8 +353,8 @@ export function Lobby() {
       {!team.launched && (
         <p className="fine">
           {team.hosting
-            ? team.players.length < 2
-              ? 'Le départ sera disponible dès qu’un autre visiteur vous rejoint.'
+            ? ![2, 4].includes(team.players.length)
+              ? 'Le départ se fait en binôme ou à quatre. En attente d’un visiteur.'
               : 'Les autres visiteurs pourront aussi rejoindre la partie en cours.'
             : 'En attente du départ donné par l’hôte.'}
         </p>
@@ -370,7 +369,7 @@ export function Lobby() {
             <Button
               kind="primary"
               icon="play"
-              disabled={team.players.length < 2}
+              disabled={![2, 4].includes(team.players.length)}
               onClick={() => party.launch()}
             >
               Lancer l’expédition

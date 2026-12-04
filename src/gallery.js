@@ -1,3 +1,4 @@
+import { sculpture } from './sculptures.js'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -37,7 +38,19 @@ function mesh(geo, mat, group, x = 0, y = 0, z = 0) {
 }
 export function mountGallery(
   canvas,
-  { era, arrival, room, restored, onRoom, onUse, onNearby, onFailure, party },
+  {
+    era,
+    arrival,
+    room,
+    restored,
+    onRoom,
+    onUse,
+    onNearby,
+    onAim,
+    onPause,
+    onFailure,
+    party,
+  },
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -98,8 +111,16 @@ export function mountGallery(
   }
   const black = material('#182022'),
     wall = material(['#43443e', '#3b494b', '#4c555a', '#263b43'][era]),
-    brass = material('#a6804b', 0.33, 0.65),
-    bronze = material('#564738', 0.5, 0.5),
+    brass = material(
+      arrival ? '#9edce7' : ['#a6804b', '#b9d9d7', '#e4ddc4', '#7953ba'][era],
+      0.33,
+      0.65,
+    ),
+    bronze = material(
+      arrival ? '#405661' : ['#564738', '#304854', '#778289', '#343056'][era],
+      0.5,
+      0.5,
+    ),
     silver = material('#a0abb0', 0.4, 0.65),
     blue = material('#345164'),
     white = material('#d1d1c2')
@@ -167,10 +188,17 @@ export function mountGallery(
     textures.add(tex)
     return tex
   }
-  wall.map = surface('boiserie')
-  wall.color.set(['#beb09b', '#96adae', '#a3b1b9', '#92a5ac'][era])
+  wall.map =
+    arrival || era === 3
+      ? null
+      : surface(['boiserie', 'laiton', 'caisson'][era])
+  wall.color.set(
+    arrival ? '#354956' : ['#b29c7b', '#99bac0', '#e6ddd0', '#24203e'][era],
+  )
   brass.map = surface('laiton')
-  brass.color.set('#f4d7a5')
+  brass.color.set(
+    arrival ? '#9edce7' : ['#f4d7a5', '#add4da', '#ddd7bc', '#9571da'][era],
+  )
   bronze.map = brass.map
   const ceiling = material('#a0a9ac', 0.56, 0.28)
   ceiling.map = surface('caisson')
@@ -178,7 +206,11 @@ export function mountGallery(
   textures.add(floorMap)
   floorMap.repeat.set(13, 13)
   floorMap.anisotropy = 4
-  const floor = material('#eeeeea', 0.54, 0.23)
+  const floor = material(
+    arrival ? '#627681' : ['#ccab89', '#748b93', '#b1a898', '#585173'][era],
+    0.54,
+    0.23,
+  )
   floor.map = floorMap
   const ground = mesh(new THREE.PlaneGeometry(58, 58), floor, scene)
   ground.rotation.x = -Math.PI / 2
@@ -267,6 +299,54 @@ export function mountGallery(
       b(0, 6.77, -13.3 - j * 2.9, 15.6, 0.24, 0.22, bronze)
       b(0, 6.62, -13.3 - j * 2.9, 4.4, 0.06, 0.14, luminous)
     }
+    // Wall furniture and ceiling profiles follow the era of the collection.
+    if (!arrival)
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 6; j++) {
+          const z = -13.6 - j * 2.2
+          if (era === 0) {
+            // wood-lined computer archive, CRTs and shelves
+            b(side * 7.1, 2.1, z, 1.1, 3.9, 1.85, bronze)
+            b(side * 6.49, 2.45, z, 0.15, 1.05, 1.28, black)
+            b(side * 6.4, 2.48, z, 0.05, 0.78, 1.02, blue)
+            b(side * 6.44, 1.2, z, 0.4, 0.11, 1.55, brass)
+          } else if (era === 1) {
+            // suspended gantries and coolant mains
+            b(side * 5.8, 5.9, z, 3.6, 0.3, 0.34, silver)
+            b(side * 7.35, 3.8, z, 0.36, 5.7, 0.36, white)
+            b(side * 6.05, 5.48, z, 0.4, 0.4, 2.3, blue)
+            b(side * 4.3, 5.54, z, 0.9, 0.1, 1.0, luminous)
+          } else if (era === 2) {
+            // ribbed pressure hull with oval portholes
+            const [hx, hz] = pos(side * 7.42, z)
+            const hatch = mesh(
+              new THREE.TorusGeometry(1.02, 0.18, 8, 24),
+              white,
+              scene,
+              hx,
+              3.65,
+              hz,
+            )
+            hatch.rotation.y = a + Math.PI / 2
+            b(side * 7.48, 3.6, z, 0.16, 1.5, 1.5, black)
+            b(side * 5.7, 6.2, z, 4, 0.55, 0.5, white)
+          } else {
+            // staggered crystalline fins and suspended data prisms
+            const [hx, hz] = pos(side * (6.1 + (j % 2) * 0.55), z)
+            const fin = mesh(
+              new THREE.OctahedronGeometry(1),
+              j % 2 ? brass : blue,
+              scene,
+              hx,
+              3.4,
+              hz,
+            )
+            fin.scale.set(0.48, 2.3 + (j % 3) * 0.4, 0.65)
+            fin.rotation.z = side * 0.24
+            b(side * (4 + (j % 2)), 5.9, z, 0.06, 1.7, 0.06, luminous)
+          }
+        }
+      }
     const bay = new THREE.Group()
     bay.rotation.y = a
     scene.add(bay)
@@ -310,195 +390,35 @@ export function mountGallery(
     scene.add(plaqueGroup)
     sign(
       plaqueGroup,
-      exhibits[era * 4 + i].name,
+      exhibits[arrival ? [9,13,14,15][i] : era * 4 + i].name,
       'COLLECTION  ' + String(era * 4 + i + 1).padStart(3, '0'),
       0,
       0.84,
       -18.27,
       1.8,
     )
+    if (!arrival)
+      desks.push({ id: era * 4 + i, kind: 'label', hit: plaqueGroup })
     const model = new THREE.Group()
     model.position.set(cx, 2.65, cz)
     scene.add(model)
-    const piece = (geo, mat, ...coords) => mesh(geo, mat, model, ...coords)
-    const modelBox = (x, y, z, w, h, d, m) =>
-      piece(new THREE.BoxGeometry(w, h, d), m, x, y, z)
-    const sphere = (r, m, x = 0, y = 0, z = 0) =>
-      piece(new THREE.SphereGeometry(r, 20, 14), m, x, y, z)
-    const ring = (r, t, m) => piece(new THREE.TorusGeometry(r, t, 12, 64), m)
-    const rod = (ax, ay, az, bx, by, bz, r, m) => {
-      const p = new THREE.Vector3(ax, ay, az),
-        q = new THREE.Vector3(bx, by, bz),
-        v = q.clone().sub(p)
-      const n = piece(new THREE.CylinderGeometry(r, r, v.length(), 8), m)
-      n.position.copy(p).addScaledVector(v, 0.5)
-      n.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize())
-      return n
-    }
     const id = era * 4 + i
-    if (id === 0) {
-      const chassis = new THREE.Group()
-      model.add(chassis)
-      chassis.rotation.set(0.49, 0.24, -0.41)
-      mesh(new THREE.CylinderGeometry(0.48, 0.61, 1.67, 36), brass, chassis)
-      mesh(
-        new THREE.CylinderGeometry(0.48, 0.48, 0.27, 36),
-        silver,
-        chassis,
-        0,
-        0.93,
-        0,
-      )
-      mesh(
-        new THREE.CylinderGeometry(0.43, 0.43, 0.025, 36),
-        black,
-        chassis,
-        0,
-        1.08,
-        0,
-      )
-      for (let n = 0; n < 6; n++)
-        mesh(
-          new THREE.CylinderGeometry(
-            0.5 + n * 0.021,
-            0.5 + n * 0.021,
-            0.031,
-            36,
-          ),
-          bronze,
-          chassis,
-          0,
-          0.61 - n * 0.24,
-          0,
-        )
-      for (const side of [-1, 1]) {
-        const cell = new THREE.Group()
-        cell.position.set(side * 1.17, 0, 0)
-        cell.rotation.x = 0.15
-        chassis.add(cell)
-        mesh(new THREE.BoxGeometry(1.28, 1.06, 0.075), silver, cell)
-        for (let x = 0; x < 4; x++)
-          for (let y = 0; y < 3; y++)
-            mesh(
-              new THREE.BoxGeometry(0.284, 0.31, 0.025),
-              blue,
-              cell,
-              (x - 1.5) * 0.3,
-              (y - 1) * 0.33,
-              0.046,
-            )
-      }
-      rod(0, -0.78, 0, 0, -1.03, 0.2, 0.14, silver)
-    } else if (id === 1 || id === 6 || id === 10 || id === 14) {
-      for (let n = 0; n < 14; n++) {
-        const theta = n * 2.399,
-          yy = 1 - (2 * n) / 13,
-          rr = Math.sqrt(1 - yy * yy)
-        const rad = id === 14 ? 0.93 : 0.8
-        sphere(
-          0.27 + (n % 3) * 0.04,
-          n % 4 ? white : brass,
-          Math.cos(theta) * rr * rad,
-          yy * rad,
-          Math.sin(theta) * rr * rad,
-        )
-      }
-      sphere(0.74, id === 10 ? blue : bronze)
-      ring(1.28, 0.035, luminous).rotation.x = 0.83
-    } else if (id === 2 || id === 12) {
-      const coin = piece(
-        new THREE.CylinderGeometry(0.97, 0.97, 0.25, 48),
-        brass,
-      )
-      coin.rotation.x = Math.PI / 2
-      ring(0.83, 0.035, luminous).position.z = 0.14
-      for (let n = 0; n < 5; n++)
-        modelBox(
-          (n - 2) * 0.2,
-          0,
-          0.15,
-          0.075,
-          1.05 - Math.abs(n - 2) * 0.2,
-          0.04,
-          bronze,
-        )
-    } else if (id === 3) {
-      modelBox(0, 0, 0, 1.1, 1.98, 0.19, silver)
-      modelBox(0, 0.03, 0.12, 1.04, 1.91, 0.08, black)
-      modelBox(0, 0.1, 0.165, 0.92, 1.47, 0.02, blue)
-      for (let j = 0; j < 12; j++)
-        modelBox(
-          ((j % 3) - 1) * 0.28,
-          0.62 - Math.floor(j / 3) * 0.31,
-          0.19,
-          0.17,
-          0.18,
-          0.03,
-          j % 3 ? luminous : brass,
-        )
-      sphere(0.09, brass, 0, -0.81, 0.17)
-    } else if (id === 4 || id === 8) {
-      for (let n = 0; n < 9; n++) {
-        const x = (Math.floor(n / 3) - 1) * 0.95,
-          y = ((n % 3) - 1) * 0.75
-        sphere(0.15, brass, x, y, 0)
-        if (n < 6)
-          for (let j = -1; j <= 1; j++)
-            rod(x, y, 0, x + 0.95, j * 0.75, 0, 0.019, luminous)
-      }
-    } else if (id === 5 || id === 7 || id === 13) {
-      sphere(id === 7 ? 0.7 : 0.38, id === 7 ? black : amber)
-      for (let n = 0; n < 3; n++) {
-        const r = ring(
-          0.67 + n * 0.27,
-          0.045 + n * 0.01,
-          n % 2 ? brass : luminous,
-        )
-        r.rotation.set(0.6 * n, 0.35 * n, 0.25 * n)
-      }
-    } else if (id === 9 || id === 11) {
-      for (let n = 0; n < 12; n++) {
-        const x = ((n % 4) - 1.5) * 0.56,
-          z = (Math.floor(n / 4) - 1) * 0.62,
-          h = 0.27 + ((n * 5) % 11) * 0.09
-        if (id === 9) {
-          modelBox(x, -0.6 + h / 2, z, 0.4, h, 0.4, silver)
-          modelBox(x, -0.59 + h, z, 0.36, 0.06, 0.34, luminous)
-        } else {
-          const dome = sphere(0.36, white, x, -0.45, z)
-          dome.scale.y = 0.7
-          rod(x, -0.53, z, x + 0.6, -0.53, z, 0.1, silver)
-        }
-      }
-    } else {
-      for (let n = 0; n < 5; n++) {
-        piece(
-          new THREE.CylinderGeometry(
-            0.85 - n * 0.085,
-            0.85 - n * 0.085,
-            0.09,
-            40,
-          ),
-          brass,
-          0,
-          0.85 - n * 0.37,
-          0,
-        )
-        for (let k = 0; k < 8; k++) {
-          const a = (k * Math.PI) / 4
-          rod(
-            Math.cos(a) * (0.68 - n * 0.07),
-            0.85 - n * 0.37,
-            Math.sin(a) * (0.68 - n * 0.07),
-            Math.cos(a + 0.13) * (0.63 - n * 0.07),
-            0.5 - n * 0.37,
-            Math.sin(a + 0.13) * (0.63 - n * 0.07),
-            0.022,
-            k % 2 ? bronze : silver,
-          )
-        }
-      }
-    }
+    const assetId = arrival ? [9, 13, 14, 15][i] : id
+    sculpture(assetId)
+      .then((group) => {
+        group.traverse((o) => {
+          if (!o.isMesh) return
+          const list = Array.isArray(o.material) ? o.material : [o.material]
+          if (disposed) {
+            o.geometry.dispose()
+            list.forEach((m) => m.dispose())
+          } else list.forEach((m) => materials.add(m))
+        })
+        if (!disposed) model.add(group)
+      })
+      .catch(() => {
+        if (!disposed) onFailure()
+      })
     animated.push({
       g: model,
       y: model.position.y,
@@ -511,7 +431,14 @@ export function mountGallery(
     round(0, 0.08 + j * 0.14, 0, 2.65 - j * 0.34, 0.15, j % 2 ? brass : black)
   }
   mesh(
-    new THREE.CylinderGeometry(8.8, 10.6, 2.5, 48, 1, true),
+    new THREE.CylinderGeometry(
+      8.8,
+      10.6,
+      2.5,
+      arrival ? 32 : [4, 6, 12, 3][era],
+      1,
+      true,
+    ),
     bronze,
     scene,
     0,
@@ -521,7 +448,15 @@ export function mountGallery(
   const domeMat = material('#3f5256', 0.3, 0.55)
   domeMat.side = THREE.BackSide
   mesh(
-    new THREE.SphereGeometry(9.7, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.SphereGeometry(
+      9.7,
+      arrival ? 40 : [8, 6, 32, 4][era],
+      arrival ? 14 : [4, 3, 12, 3][era],
+      0,
+      Math.PI * 2,
+      0,
+      Math.PI / 2,
+    ),
     domeMat,
     scene,
     0,
@@ -530,7 +465,12 @@ export function mountGallery(
   )
   for (let i = 0; i < 4; i++) {
     const hoop = mesh(
-      new THREE.TorusGeometry(8.6 - i * 1.53, 0.085, 8, 64),
+      new THREE.TorusGeometry(
+        8.6 - i * 1.53,
+        0.085,
+        8,
+        arrival ? 64 : [4, 6, 48, 3][era],
+      ),
       i % 2 ? brass : silver,
       scene,
       0,
@@ -622,6 +562,52 @@ export function mountGallery(
     f.rotation.set(a * 0.3, a * 0.7, a)
   }
 
+  if (arrival) {
+    // A suspended electric air taxi and the curator's projection share the dais.
+    const taxi = new THREE.Group()
+    scene.add(taxi)
+    taxi.position.set(-3.45, 2.4, -2.2)
+    const hull = mesh(new THREE.SphereGeometry(1, 24, 12), silver, taxi)
+    hull.scale.set(1.85, 0.32, 0.83)
+    const canopy = mesh(
+      new THREE.SphereGeometry(1, 20, 12),
+      blue,
+      taxi,
+      -0.17,
+      0.3,
+      0,
+    )
+    canopy.scale.set(0.99, 0.4, 0.66)
+    for (const x of [-1.22, 1.22])
+      for (const z of [-0.9, 0.9]) {
+        const rotor = mesh(
+          new THREE.TorusGeometry(0.44, 0.09, 8, 28),
+          luminous,
+          taxi,
+          x,
+          -0.1,
+          z,
+        )
+        rotor.rotation.x = Math.PI / 2
+        mesh(new THREE.BoxGeometry(0.75, 0.06, 0.13), black, taxi, x, -0.1, z)
+      }
+    sign(taxi, 'Aérocar', 'PROTOTYPE DE VOL URBAIN · 2046', 0, -0.7, 0.9, 2.1)
+    animated.push({ g: taxi, y: 2.4, restored: false })
+    const curator = new THREE.Group()
+    curator.position.set(0, 0, 2.4)
+    scene.add(curator)
+    mesh(
+      new THREE.CapsuleGeometry(0.32, 0.75, 5, 16),
+      blue,
+      curator,
+      0,
+      1.08,
+      0,
+    )
+    mesh(new THREE.IcosahedronGeometry(0.27, 2), luminous, curator, 0, 1.96, 0)
+    sign(curator, 'Le Conservateur', 'PROJECTION DU MUSÉE', 0, 2.55, 0, 1.95)
+    desks.push({ id: -1, kind: 'intro', hit: curator })
+  }
   const rings = []
   for (let i = 0; i < 4; i++) {
     const r = mesh(
@@ -669,9 +655,11 @@ export function mountGallery(
       round(x, 6.65, z, 0.69, 0.55, brass)
       block(x, 3.5, z, 0.12, 5.9, 0.9, black)
     }
+  const blockers = []
   for (const [mat, gs] of batches) {
     const merged = mergeGeometries(gs)
-    mesh(merged, mat, scene)
+    const surfaceMesh = mesh(merged, mat, scene)
+    if (mat === wall) blockers.push(surfaceMesh)
     gs.forEach((g) => g.dispose())
   }
   box.dispose()
@@ -718,13 +706,84 @@ export function mountGallery(
     ) {
       e.preventDefault()
       keys.add(e.code)
-      if (e.code === 'KeyE' && !e.repeat) onUse(undefined, nearby)
+      if (e.code === 'KeyE' && !e.repeat) use(pick(center))
     }
   }
   const keyup = (e) => keys.delete(e.code)
+  const ray = new THREE.Raycaster(),
+    center = new THREE.Vector2()
+  let aimed = '',
+    lastAim = 0,
+    locked = false
+  const hitTargets = []
+  for (const d of desks)
+    hitTargets.push({ object: d.hit, id: d.id, kind: d.kind })
+  for (const [i, exhibit] of animated.entries())
+    hitTargets.push({
+      object: exhibit.g,
+      id: era * 4 + i,
+      kind: arrival ? 'intro' : 'bench',
+    })
+  hitTargets.push({ object: core, id: -1, kind: arrival ? 'intro' : 'hall' })
+  function pick(point) {
+    ray.setFromCamera(point, camera)
+    let target,
+      nearest = 32
+    for (const item of hitTargets) {
+      const hit = ray.intersectObject(item.object, true)[0]
+      if (hit && hit.distance < nearest) {
+        nearest = hit.distance
+        target = item
+      }
+    }
+    if (
+      target &&
+      blockers.some(
+        (o) =>
+          (ray.intersectObject(o)[0]?.distance ?? Infinity) < nearest - 0.1,
+      )
+    )
+      return
+    return target
+  }
+  function use(target) {
+    if (!target) return
+    if (!arrival && target.id >= 0 && target.id !== zone) onRoom(target.id)
+    onUse(arrival ? -1 : target.id, target.kind)
+  }
+  function lockChange() {
+    const next = document.pointerLockElement === canvas
+    if (locked && !next && active && !disposed) onPause()
+    locked = next
+  }
+  function look(e) {
+    if (!active || document.pointerLockElement !== canvas) return
+    yaw -= e.movementX * 0.0024
+    pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0024, -1.2, 1.2)
+  }
+  document.addEventListener('pointerlockchange', lockChange)
+  document.addEventListener('mousemove', look)
   function pd(e) {
-    if (!active) return
+    if (!active || e.button !== 0) return
     canvas.focus({ preventScroll: true })
+    if (document.pointerLockElement === canvas) {
+      use(pick(center))
+      return
+    }
+    if (
+      e.pointerType === 'mouse' &&
+      canvas.requestPointerLock &&
+      !canvas.dataset.dragLook
+    ) {
+      try {
+        canvas.requestPointerLock()?.catch(() => {
+          canvas.dataset.dragLook = '1'
+        })
+      } catch {
+        canvas.dataset.dragLook = '1'
+      }
+      return
+    }
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 }
     canvas.setPointerCapture(e.pointerId)
   }
@@ -736,48 +795,22 @@ export function mountGallery(
     drag.y = e.clientY
     drag.dx += Math.abs(x) + Math.abs(y)
     yaw -= x * 0.005
-    pitch = THREE.MathUtils.clamp(pitch - y * 0.004, -0.85, 0.85)
+    pitch = THREE.MathUtils.clamp(pitch - y * 0.004, -1.2, 1.2)
   }
   function pu(e) {
     if (!drag) return
     const tapped = drag.dx < 7
     drag = null
     if (!tapped || !active || e.type === 'pointercancel') return
-    const bounds = canvas.getBoundingClientRect(),
-      ray = new THREE.Raycaster()
-    ray.setFromCamera(
-      new THREE.Vector2(
-        ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
-        1 - ((e.clientY - bounds.top) / bounds.height) * 2,
+    const r = canvas.getBoundingClientRect()
+    use(
+      pick(
+        new THREE.Vector2(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          1 - ((e.clientY - r.top) / r.height) * 2,
+        ),
       ),
-      camera,
     )
-    if (!arrival && zone >= 0) {
-      const desk = desks
-        .filter((d) => d.id === zone)
-        .map((d) => ({ d, h: ray.intersectObject(d.hit)[0] }))
-        .filter((v) => v.h)
-        .sort((a, b) => a.h.distance - b.h.distance)[0]
-      if (desk) {
-        onUse(zone, desk.d.kind)
-        return
-      }
-    }
-    if (ray.intersectObject(core, true).length && zone === -1) {
-      onUse()
-      return
-    }
-    for (let i = 0; i < animated.length; i++)
-      if (ray.intersectObject(animated[i].g, true).length) {
-        if (arrival) {
-          onUse()
-          return
-        }
-        api.go(era * 4 + i)
-        onRoom(era * 4 + i)
-        onUse(era * 4 + i)
-        return
-      }
   }
   function resize() {
     const w = canvas.clientWidth,
@@ -869,6 +902,25 @@ export function mountGallery(
     camera.rotation.order = 'YXZ'
     camera.rotation.set(pitch, yaw, 0)
     visitors?.frame(camera, yaw, dt)
+    camera.updateMatrixWorld()
+    if (time - lastAim > 100) {
+      lastAim = time
+      const target = pick(center)
+      const label = target
+        ? {
+            document: 'Lire le document',
+            reserve: 'Fouiller la réserve',
+            label: 'Authentifier le cartel',
+            bench: 'Examiner ' + exhibits[target.id]?.name,
+            intro: 'Rencontrer le Conservateur',
+            hall: 'Consulter le Conservateur',
+          }[target.kind]
+        : ''
+      if (label !== aimed) {
+        aimed = label
+        onAim(label)
+      }
+    }
     renderer.render(scene, camera)
     raf = requestAnimationFrame(frame)
   }
@@ -935,6 +987,8 @@ export function mountGallery(
     },
     setActive(value) {
       active = value
+      if (!value && document.pointerLockElement === canvas)
+        document.exitPointerLock()
       blur()
       if (active) wake()
       else {
@@ -947,6 +1001,9 @@ export function mountGallery(
     },
     dispose() {
       disposed = true
+      document.removeEventListener('pointerlockchange', lockChange)
+      document.removeEventListener('mousemove', look)
+      if (document.pointerLockElement === canvas) document.exitPointerLock()
       visitors?.dispose()
       cancelAnimationFrame(raf)
       ro.disconnect()

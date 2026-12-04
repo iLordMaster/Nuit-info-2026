@@ -523,7 +523,20 @@ export function Anomaly() {
         </Keeper>
       ) : (
         <>
-          <blockquote>« {a[0]} »</blockquote>
+          <div className="suspect-file" data-era={n}>
+            <small>
+              {
+                [
+                  'Dépêche municipale',
+                  'Manifeste spatial',
+                  'Rapport énergétique',
+                  'Bulletin de prévision',
+                ][n]
+              }
+            </small>
+            <blockquote>« {a[0]} »</blockquote>
+            <b>À AUTHENTIFIER</b>
+          </div>
           <Row
             icon="file"
             title="Consulter le dossier de contrôle"
@@ -628,13 +641,23 @@ export function Restored({ id }) {
         className="dossier-art restored-art"
         style={{ backgroundImage: 'url(' + exhibitArt(id) + ')' }}
       >
-        <Icon name="sparkles" size={28} />
+        <div
+          className="collection-seal"
+          style={{ '--seal': eras[getEra(id)].color }}
+        >
+          <Icon
+            name={['orbit', 'shield', 'layers', 'clock'][getEra(id)]}
+            size={28}
+          />
+          <span>{String(id + 1).padStart(2, '0')} / 16</span>
+        </div>
       </div>
       <Title>
         {museumComplete(s, getEra(id))
           ? 'Époque restaurée'
           : 'Exposition restaurée'}
       </Title>
+      <h3>{exhibits[id].name}</h3>
       <Keeper>{exhibits[id].outcome}</Keeper>
       <p className="reward">+500 points</p>
       <div className="actions">

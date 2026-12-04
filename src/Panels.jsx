@@ -70,6 +70,17 @@ function Awakening() {
       >
         <i />
         <i />
+        <div className="fracture-slits" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <b
+              key={i}
+              style={{
+                backgroundImage: 'url(' + eraArt(i) + ')',
+                animationDelay: i * 0.12 + 's',
+              }}
+            />
+          ))}
+        </div>
         <span className="pulse-ring" />
         <small aria-live="polite">
           {
@@ -83,10 +94,11 @@ function Awakening() {
       </div>
       <Title>La fracture temporelle</Title>
       <Keeper>
-        Je suis le Conservateur. Le noyau vient de disperser quarante années
-        d’archives. Les portes des quatre époques répondent encore. Entrez,
-        retrouvez les pièces égarées et rendez à chaque découverte sa place dans
-        l’histoire.
+        Je suis le Conservateur. Derrière moi flotte notre premier prototype
+        d’aérocar. Regardez ses propulseurs : leur lumière remonte le temps. Le
+        noyau vient de disperser quarante années d’archives. Les portes des
+        quatre époques répondent encore. Entrez, retrouvez les pièces égarées et
+        rendez à chaque découverte sa place dans l’histoire.
       </Keeper>
       <Button kind="primary" arrow onClick={() => travelTo(preferred)}>
         Commencer la mission

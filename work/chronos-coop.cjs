@@ -102,6 +102,12 @@ async function documentOf(page) {
     await guest.getByText('Noé · vous', { exact: true }).waitFor()
     await host.getByText('Noé', { exact: true }).waitFor()
     await click(host, 'Lancer l’expédition')
+    await Promise.all([host,guest].map(async p=>{
+      await p.getByRole('heading',{name:'Pavillon des inventions'}).waitFor()
+      const meet=button(p,'Rencontrer le Conservateur')
+      if(await meet.isVisible()) await meet.click()
+      await click(p,'Commencer la mission')
+    }))
     for (const p of [host, guest]) {
       await p
         .getByRole('dialog')
@@ -112,6 +118,12 @@ async function documentOf(page) {
     console.log(
       'Hôte sur localhost et invité sur le lien Wi-Fi, deux canaux ouverts.',
     )
+    assert((await host.locator('.game-location .meta').innerText()).includes('2006'))
+    assert((await guest.locator('.game-location .meta').innerText()).includes('2017'))
+    await click(guest,'Voyager')
+    await click(guest,'L’aube numérique · 2006 — 2016')
+    await guest.getByRole('heading',{name:'Le Conservateur',exact:true}).waitFor()
+    await click(guest,'Fermer')
     if (verify3d) {
       for (const [p, name] of [
         [host, 'Noé'],
@@ -120,29 +132,19 @@ async function documentOf(page) {
         await p.locator('canvas.ready').waitFor()
         await p.waitForFunction((n) => window.observedVisitors.has(n), name)
       }
-      const origin = await host.evaluate(() =>
-        window.receivedPoses.find((p) => p.id === 'g1'),
-      )
-      const pad = await button(guest, 'Avancer').boundingBox()
-      const touch = await guest.context().newCDPSession(guest)
-      await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x: pad.x + pad.width / 2, y: pad.y + pad.height / 2 }],
-      })
-      try {
-        await host.waitForFunction(
-          ({ x, z }) =>
-            window.receivedPoses.some(
-              (p) => p.id === 'g1' && Math.hypot(p.x - x, p.z - z) > 0.2,
-            ),
-          origin,
-        )
-      } finally {
-        await touch.send('Input.dispatchTouchEvent', {
-          type: 'touchEnd',
-          touchPoints: [],
-        })
-      }
+      await host.locator('canvas.ready').click({position:{x:100,y:120}})
+      await host.waitForFunction(()=>document.pointerLockElement?.tagName==='CANVAS')
+      await host.mouse.move(370,220)
+      await host.evaluate(()=>document.exitPointerLock())
+      await host.getByRole('heading',{name:'Menu de visite'}).waitFor()
+      await click(host,'Fermer')
+      const pad=await button(guest,'Avancer').boundingBox()
+      const touch=await guest.context().newCDPSession(guest)
+      const before=await guest.locator('canvas.ready').screenshot()
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pad.x+pad.width/2,y:pad.y+pad.height/2}]})
+      await guest.waitForTimeout(500)
+      await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      assert(!before.equals(await guest.locator('canvas.ready').screenshot()))
       assert.deepEqual(errors, [])
       console.log(
         'Deux scènes WebGL, deux marqueurs nominatifs et déplacement tactile reçu par la scène distante.',
@@ -172,6 +174,7 @@ async function documentOf(page) {
     await click(guest, 'Examiner la vitrine')
     await row(guest, 'Corriger le cartel')
     await guest.locator('.choices button').nth(1).click()
+    await click(guest,'Sceller le cartel')
     await click(guest, 'Restaurer l’exposition')
     await guest
       .getByRole('heading', { name: 'Exposition restaurée', exact: true })

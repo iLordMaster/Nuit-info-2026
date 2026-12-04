@@ -1,0 +1,204 @@
+# Shared exhibit palette
+newmtl obsidian
+Ka 0.019 0.026 0.037
+Kd 0.055 0.075 0.105
+Ks 0.35 0.38 0.42
+Ns 31
+illum 2
+
+newmtl graphite
+Ka 0.045 0.063 0.077
+Kd 0.130 0.180 0.220
+Ks 0.35 0.38 0.42
+Ns 35
+illum 2
+
+newmtl steel
+Ka 0.130 0.168 0.189
+Kd 0.370 0.480 0.540
+Ks 0.35 0.38 0.42
+Ns 42
+illum 2
+
+newmtl silver
+Ka 0.252 0.276 0.283
+Kd 0.720 0.790 0.810
+Ks 0.35 0.38 0.42
+Ns 46
+illum 2
+
+newmtl ivory
+Ka 0.308 0.319 0.301
+Kd 0.880 0.910 0.860
+Ks 0.35 0.38 0.42
+Ns 37
+illum 2
+
+newmtl gold
+Ka 0.266 0.161 0.045
+Kd 0.760 0.460 0.130
+Ks 0.35 0.38 0.42
+Ns 49
+illum 2
+
+newmtl goldBright
+Ka 0.332 0.238 0.084
+Kd 0.950 0.680 0.240
+Ks 0.35 0.38 0.42
+Ns 46
+illum 2
+
+newmtl copper
+Ka 0.231 0.105 0.052
+Kd 0.660 0.300 0.150
+Ks 0.35 0.38 0.42
+Ns 44
+illum 2
+
+newmtl glassBlue
+Ka 0.049 0.182 0.231
+Kd 0.140 0.520 0.660
+Ks 0.35 0.38 0.42
+Ns 38
+illum 2
+
+newmtl cyan
+Ka 0.042 0.273 0.308
+Kd 0.120 0.780 0.880
+Ks 0.35 0.38 0.42
+Ns 56
+illum 2
+
+newmtl blue
+Ka 0.063 0.133 0.287
+Kd 0.180 0.380 0.820
+Ks 0.35 0.38 0.42
+Ns 46
+illum 2
+
+newmtl navy
+Ka 0.019 0.052 0.119
+Kd 0.055 0.150 0.340
+Ks 0.35 0.38 0.42
+Ns 39
+illum 2
+
+newmtl teal
+Ka 0.035 0.203 0.178
+Kd 0.100 0.580 0.510
+Ks 0.35 0.38 0.42
+Ns 39
+illum 2
+
+newmtl mint
+Ka 0.101 0.280 0.217
+Kd 0.290 0.800 0.620
+Ks 0.35 0.38 0.42
+Ns 44
+illum 2
+
+newmtl green
+Ka 0.066 0.175 0.105
+Kd 0.190 0.500 0.300
+Ks 0.35 0.38 0.42
+Ns 38
+illum 2
+
+newmtl coral
+Ka 0.319 0.119 0.108
+Kd 0.910 0.340 0.310
+Ks 0.35 0.38 0.42
+Ns 41
+illum 2
+
+newmtl pink
+Ka 0.290 0.115 0.175
+Kd 0.830 0.330 0.500
+Ks 0.35 0.38 0.42
+Ns 42
+illum 2
+
+newmtl red
+Ka 0.210 0.030 0.042
+Kd 0.600 0.085 0.120
+Ks 0.35 0.38 0.42
+Ns 38
+illum 2
+
+newmtl plasma
+Ka 0.343 0.087 0.042
+Kd 0.980 0.250 0.120
+Ks 0.35 0.38 0.42
+Ns 60
+illum 2
+
+newmtl violet
+Ka 0.161 0.070 0.287
+Kd 0.460 0.200 0.820
+Ks 0.35 0.38 0.42
+Ns 53
+illum 2
+
+newmtl whiteGlow
+Ka 0.315 0.336 0.332
+Kd 0.900 0.960 0.950
+Ks 0.35 0.38 0.42
+Ns 60
+illum 2
+
+newmtl solar
+Ka 0.016 0.056 0.105
+Kd 0.045 0.160 0.300
+Ks 0.35 0.38 0.42
+Ns 35
+illum 2
+
+newmtl city
+Ka 0.084 0.112 0.133
+Kd 0.240 0.320 0.380
+Ks 0.35 0.38 0.42
+Ns 35
+illum 2
+
+newmtl leaf
+Ka 0.070 0.196 0.108
+Kd 0.200 0.560 0.310
+Ks 0.35 0.38 0.42
+Ns 38
+illum 2
+
+newmtl lunar
+Ka 0.150 0.164 0.168
+Kd 0.430 0.470 0.480
+Ks 0.35 0.38 0.42
+Ns 35
+illum 2
+
+newmtl lunarLight
+Ka 0.241 0.245 0.231
+Kd 0.690 0.700 0.660
+Ks 0.35 0.38 0.42
+Ns 35
+illum 2
+
+newmtl earth
+Ka 0.035 0.119 0.245
+Kd 0.100 0.340 0.700
+Ks 0.35 0.38 0.42
+Ns 42
+illum 2
+
+newmtl orange
+Ka 0.343 0.171 0.042
+Kd 0.980 0.490 0.120
+Ks 0.35 0.38 0.42
+Ns 55
+illum 2
+
+newmtl protein
+Ka 0.304 0.283 0.224
+Kd 0.870 0.810 0.640
+Ks 0.35 0.38 0.42
+Ns 41
+illum 2
+

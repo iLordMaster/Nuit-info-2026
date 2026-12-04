@@ -173,6 +173,12 @@ function Maze({ id, pos, change }) {
     </div>
   )
 }
+const instruments = [
+  'Photomètre de transit','Paillasse d’immunologie','Registre distribué','Table lumineuse du prototype',
+  'Circuit neuronal','Console d’allumage','Séquenceur de vaccin','Interféromètre de M87',
+  'Canal de traduction','Poste de distribution','Table clinique Aurore','Sas de navigation lunaire',
+  'Analyseur de clés','Portique de calibration','Interface motrice','Cryostat quantique'
+]
 export function Bench({ id }) {
   const ex = exhibits[id],
     { dispatch, prefs, back, announce, beep } = useMuseum()
@@ -210,7 +216,11 @@ export function Bench({ id }) {
   }
   return (
     <>
-      <Title>Atelier de restauration</Title>
+      <div className={'instrument-face instrument-'+ex.type} style={{backgroundImage:'linear-gradient(90deg,#0b1018f5,#151c2399,transparent),url('+exhibitArt(id)+')'}}>
+        <small>Atelier de restauration</small>
+        <Title>{instruments[id]}</Title>
+        <span>{ex.name}</span>
+      </div>
       <p className="lead">{ex.prompt}</p>
       {id === 0 && (
         <figure className="signal-chart">
@@ -316,6 +326,8 @@ export function LabelPuzzle({ id }) {
   const ex = exhibits[id],
     { dispatch, prefs, back, announce } = useMuseum(),
     [msg, setMsg] = useState('')
+  const [year, setYear] = useState(2012),
+    [selected, setSelected] = useState(null)
   const choose = (i) => {
     if (i === ex.correct) {
       dispatch({ type: 'label', id })
@@ -339,14 +351,55 @@ export function LabelPuzzle({ id }) {
         </summary>
         <p>{ex.text}</p>
       </details>
-      <div className="choices">
-        {ex.answers.map((a, i) => (
-          <button key={a} onClick={() => choose(i)}>
-            <span>{String.fromCharCode(65 + i)}</span>
-            {a}
-          </button>
-        ))}
-      </div>
+      {id === 3 ? (
+        <section className="dating-desk">
+          <label htmlFor="restoration-year">Molette de datation</label>
+          <output htmlFor="restoration-year">{year}</output>
+          <input
+            id="restoration-year"
+            aria-label="Année du cartel"
+            type="range"
+            min="2000"
+            max="2016"
+            step="1"
+            value={year}
+            onChange={(e) => setYear(Number(e.target.value))}
+          />
+          <div className="year-ends">
+            <span>2000</span>
+            <span>2016</span>
+          </div>
+          <Button
+            kind="primary"
+            onClick={() => choose(ex.answers.indexOf(String(year)))}
+          >
+            Graver cette date
+          </Button>
+        </section>
+      ) : (
+        <section className="proof-desk">
+          <div className="choices">
+            {ex.answers.map((a, i) => (
+              <button
+                key={a}
+                aria-pressed={selected === i}
+                onClick={() => setSelected(i)}
+              >
+                <span>{String.fromCharCode(65 + i)}</span>
+                {a}
+              </button>
+            ))}
+          </div>
+          <Button
+            icon="shield"
+            kind="primary"
+            disabled={selected === null}
+            onClick={() => choose(selected)}
+          >
+            Sceller le cartel
+          </Button>
+        </section>
+      )}
       {msg && <Keeper>{msg}</Keeper>}
     </>
   )

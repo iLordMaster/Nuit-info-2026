@@ -1,6 +1,6 @@
 # CHRONOS — Le Musée de l’Humanité
 
-Aventure d’exploration et d’énigmes en français, en solo ou en équipe de deux à quatre sur Internet. Le jeu utilise React, Vite et Three.js. Les quatre périodes sont accessibles dès la fin du prologue. Les deux dernières appartiennent à un avenir de fiction.
+Aventure d’exploration et d’énigmes en français, en solo ou en équipe de deux à quatre sur Internet. Le jeu utilise React, Vite et Three.js. Une nouvelle équipe se retrouve dans le pavillon des inventions de 2046. Le Conservateur ouvre la fracture temporelle et chaque place conduit à une époque différente. Les quatre périodes restent accessibles par le portail. Les deux dernières appartiennent à un avenir de fiction.
 
 ## Jouer
 
@@ -19,7 +19,7 @@ Ouvrir l’adresse locale affichée. Pour essayer le jeu sur un téléphone du m
 
 1. Ouvrir le site CHRONOS en HTTPS. Dans **Jouer en équipe**, saisir son nom et choisir **Créer un salon**.
 2. Partager le lien d’invitation. Chaque ami l’ouvre dans son navigateur, saisit son nom et choisit **Rejoindre le salon**. Il est aussi possible d’ouvrir le site du jeu et de saisir le code du salon à six caractères.
-3. Dès qu’un deuxième visiteur est connecté, l’hôte peut choisir **Lancer l’expédition**. Les places libres restent accessibles en cours de partie. Le bouton **Équipe** indique où sont les autres visiteurs.
+3. Avec deux ou quatre visiteurs connectés, l’hôte peut choisir **Lancer l’expédition**. Les places libres restent accessibles en cours de partie. Le bouton **Équipe** indique où sont les autres visiteurs.
 
 Chacun se déplace librement. Deux visiteurs qui explorent la même époque peuvent se voir dans le musée en 3D. Les vitrines, les objets, le journal et le score sont communs. Un joueur peut trouver un objet et un autre le réceptionner dans son époque.
 
@@ -29,7 +29,7 @@ Chaque salon dispose d’un document Yjs identifié de façon permanente. Il con
 
 ## Commandes
 
-- Se déplacer avec ZQSD, WASD ou les flèches. Les flèches gauche et droite tournent la caméra. Glisser sur la vue permet de regarder autour de soi.
+- Se déplacer avec ZQSD, WASD ou les flèches. Les flèches gauche et droite tournent la caméra. Sur ordinateur, cliquer dans la vue capture la souris. Tourner la tête en déplaçant la souris, viser une pièce et cliquer pour ouvrir son atelier. Échap libère le pointeur et ouvre le menu. Sur écran tactile, glisser pour regarder et toucher une pièce pour l’examiner.
 - Sur écran tactile, maintenir une flèche du pavé pour avancer, reculer ou se déplacer sur le côté.
 - Appuyer sur E ou sur le bouton d’interaction pour examiner la salle. Les vitrines, les tiroirs et les réserves répondent aussi au toucher dans la vue 3D.
 - Le plan propose une navigation directe entre les quatre ailes du musée. Il reste disponible lorsque la 3D ne peut pas être initialisée.
@@ -76,3 +76,5 @@ Trois dimensions avec Three.js (MIT). Interface React (MIT), Vite (MIT), icônes
 Le navigateur utilise les deux courtiers MQTT publics du projet d’origine pour découvrir les pairs. Les invitations et les admissions transitent par le Grand Hall, puis le document de chaque salon circule par WebRTC. Le lien d’invitation reprend l’adresse publique du site. Pour utiliser vos propres courtiers, définir VITE_MQTT_URLS (adresses wss séparées par des virgules) avant la compilation.
 
 Pour les joueurs derrière des réseaux qui bloquent la connexion directe, configurer VITE_TURN_URL, VITE_TURN_USERNAME et VITE_TURN_CREDENTIAL avant la compilation. Vite inclut ces valeurs dans le client distribué. Pour une exploitation publique, prévoir un mécanisme de renouvellement des identifiants TURN temporaires.
+
+Les seize objets exposés proviennent des fichiers OBJ et MTL de la collection fournie dans models.zip.
