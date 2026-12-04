@@ -1,0 +1,12 @@
+const CHUNK_SIZE = 256 * 1024;
+const REPLICATION_FACTOR = 3;
+const KNOWN_PEER_TTL_MS = 7 * 24 * 3600 * 1e3;
+const STORAGE_CAP_BYTES = 200 * 1024 * 1024;
+const APP_ID = "nuit-info-2026-museum-p2p";
+export {
+  APP_ID,
+  CHUNK_SIZE,
+  KNOWN_PEER_TTL_MS,
+  REPLICATION_FACTOR,
+  STORAGE_CAP_BYTES
+};
