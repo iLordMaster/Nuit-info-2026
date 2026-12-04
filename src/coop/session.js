@@ -1,4 +1,5 @@
-import { assignEras, submitLesson } from '../discovery.js'
+import { assignEras } from '../discovery.js'
+import { applyWorkshop } from '../workshops.js'
 import { fresh } from '../progress.js'
 import { advance, entry, validPlace, newCampaign } from './campaign.js'
 import { connectRoom } from './transport.js'
@@ -323,8 +324,8 @@ export class MissionRoom {
     const previous = this.shared
     const assignments = this.meta.get('assignments')
     const next = assignments
-      ? action?.type === 'quiz'
-        ? submitLesson(previous, player, action, assignments)
+      ? action?.type === 'workshop'
+        ? applyWorkshop(previous, player, action, this.poses.get(id), assignments)
         : previous
       : advance(previous, player, action, this.easy)
     if (next !== this.shared) {
@@ -333,7 +334,7 @@ export class MissionRoom {
           next.restored.length > previous.restored.length ||
           next.anomalies.length > previous.anomalies.length
         if (completed && player.deviceId) {
-          const mission = ['restore', 'quiz'].includes(action.type)
+          const mission = ['restore', 'quiz', 'workshop'].includes(action.type)
             ? action.id
             : action.era
           this.progress.set(action.type + '/' + mission, {

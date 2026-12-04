@@ -28,6 +28,8 @@ export default defineConfig({
       'yjs',
       'y-indexeddb',
       'three',
+      'three/addons/loaders/GLTFLoader.js',
+      'three/addons/utils/SkeletonUtils.js',
       'three/addons/environments/RoomEnvironment.js',
       'three/addons/utils/BufferGeometryUtils.js',
     ],

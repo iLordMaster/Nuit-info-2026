@@ -1,7 +1,9 @@
+import { mountWorkshopPlan } from './workshopPlan.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { useMuseum, Icon, Button } from './museum.jsx'
 import { eras, directions, exhibits } from './data.js'
 import { art, eraArt, exhibitArt } from './visuals.js'
+import { workshops, stageOf } from './workshops.js'
 import { visitGuide } from './visitGuide.js'
 import { timeLabel } from './progress.js'
 export default function World() {
@@ -17,14 +19,16 @@ export default function World() {
       party,
       team,
       arrival,
-      goRoom,
     } = m
   const canvas = useRef(),
     engine = useRef(),
+    planCanvas = useRef(),
+    plan = useRef(),
     latest = useRef(m)
   latest.current = m
   const [status, setStatus] = useState('chargement'),
-    [aim, setAim] = useState('')
+    [aim, setAim] = useState(''),
+    [nearAction, setNearAction] = useState('')
   function interact(id, kind) {
     const { state, open, arrival } = latest.current
     if (state.ended) return open('reunion')
@@ -36,6 +40,7 @@ export default function World() {
   useEffect(() => {
     let gone = false
     setStatus('chargement')
+    setNearAction('')
     import('./gallery.js')
       .then(({ mountGallery }) => {
         if (gone || !canvas.current) return
@@ -53,8 +58,14 @@ export default function World() {
           party: current.party,
           onRoom: (id) => dispatch({ type: 'room', id }),
           onUse: interact,
-          onFailure: () => setStatus('illustration'),
+          onTask: (action) => latest.current.dispatch(action),
+          onReach: setNearAction,
+          onMiss: (text) => latest.current.announce(text, 'miss'),
+          onFailure: () => {
+            if (!gone) setStatus('illustration')
+          },
         })
+        engine.current.syncTasks(current.state)
         engine.current.setActive(!current.depth && !current.trip)
         engine.current.setReduced(current.prefs.motion === 'reduit')
         setStatus('3d')
@@ -69,24 +80,36 @@ export default function World() {
     }
   }, [s.era, arrival, dispatch, party])
   useEffect(() => {
-    engine.current?.setActive(!depth && !trip)
-  }, [depth, trip])
+    engine.current?.setActive(status === '3d' && !depth && !trip)
+  }, [depth, trip, status])
   useEffect(() => {
     engine.current?.setReduced(prefs.motion === 'reduit')
   }, [prefs.motion])
   useEffect(() => {
-    engine.current?.go(s.room)
-  }, [s.room])
+    engine.current?.syncTasks(s)
+  }, [s.restored, s.taskSteps, status])
   useEffect(() => {
     engine.current?.restore(s.restored)
   }, [s.restored, status])
+  useEffect(() => {
+    if (status !== 'illustration' || arrival || !planCanvas.current) return
+    plan.current = mountWorkshopPlan(planCanvas.current, () => ({
+      ...latest.current,
+      setReach: setNearAction,
+    }))
+    return () => {
+      plan.current?.dispose()
+      plan.current = null
+    }
+  }, [status, arrival, s.era])
+  const controls = status === 'illustration' ? plan : engine
   const guide = visitGuide(s)
   useEffect(() => {
     engine.current?.markDestination(guide.id)
   }, [guide.id, s.era, arrival, status])
   function followGuide() {
     if (guide.panel) open(guide.panel, guide.id == null ? {} : { id: guide.id })
-    else goRoom(guide.id)
+    else controls.current?.actNearby()
   }
   const area = arrival
     ? 'Pavillon des inventions'
@@ -115,6 +138,13 @@ export default function World() {
           tabIndex={0}
           aria-label="Vue du musée. Déplacez-vous avec les flèches, ZQSD ou WASD. Glissez pour regarder."
         />
+        {status === 'illustration' && !arrival && (
+          <canvas
+            ref={planCanvas}
+            className="walking-plan ready"
+            aria-label="Plan de déplacement. Marchez jusqu’aux pièces dorées avec les flèches."
+          />
+        )}
         <div className="frame-shade" />
         {status === '3d' && !depth && !trip && (
           <div
@@ -158,12 +188,46 @@ export default function World() {
                   : 'AILE ' + directions[s.room % 4].toUpperCase())}
           </span>
           <h2>{area}</h2>
-          <div className="world-objective" aria-live="polite" aria-atomic="true">
-            <strong><Icon name="compass" size={14} /> Prochaine étape</strong>
-            <span>{guide.text}{status === '3d' && guide.id != null && !guide.panel ? ' Suivez le repère doré.' : ''}</span>
+          {!arrival && !trip && (
+            <ul className="task-track" aria-label="Missions de votre époque">
+              {workshops.slice(s.era * 4, s.era * 4 + 4).map((steps, i) => {
+                const id = s.era * 4 + i,
+                  n = stageOf(s, id),
+                  done = n === steps.length
+                return (
+                  <li
+                    key={id}
+                    className={done ? 'done' : n ? 'started' : ''}
+                    title={exhibits[id].name}
+                  >
+                    <Icon
+                      name={done ? 'check' : n ? 'activity' : 'layers'}
+                      size={13}
+                    />
+                    <span>{exhibits[id].name}</span>
+                    <b>{done ? 'Terminée' : n + '/' + steps.length}</b>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <div
+            className="world-objective"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <strong>
+              <Icon name="compass" size={14} /> Prochaine étape
+            </strong>
+            <span>
+              {guide.text}
+              {status === '3d' && guide.id != null && !guide.panel
+                ? ' Suivez le repère doré.'
+                : ''}
+            </span>
           </div>
         </div>
-        {status === '3d' && (
+        {(status === '3d' || (status === 'illustration' && !arrival)) && (
           <div className="dpad" aria-label="Déplacements">
             {[
               ['KeyW', 'up', 'Avancer'],
@@ -176,11 +240,11 @@ export default function World() {
                 aria-label={label}
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId)
-                  engine.current?.move(code, true)
+                  controls.current?.move(code, true)
                 }}
-                onPointerUp={() => engine.current?.move(code, false)}
-                onPointerCancel={() => engine.current?.move(code, false)}
-                onLostPointerCapture={() => engine.current?.move(code, false)}
+                onPointerUp={() => controls.current?.move(code, false)}
+                onPointerCancel={() => controls.current?.move(code, false)}
+                onLostPointerCapture={() => controls.current?.move(code, false)}
               >
                 <Icon name={icon} />
               </button>
@@ -192,9 +256,11 @@ export default function World() {
             kind="primary"
             icon="scan"
             onClick={followGuide}
-            disabled={!!trip}
+            disabled={!!trip || (!guide.panel && !nearAction)}
           >
-            {guide.label}
+            {guide.panel
+              ? guide.label
+              : nearAction || 'Approchez-vous de la pièce'}
           </Button>
           {status === '3d' && (
             <small>
@@ -207,7 +273,7 @@ export default function World() {
             </small>
           )}
           {status === 'illustration' && (
-            <small>Visite illustrée · navigation par le plan</small>
+            <small>Visite en plan · déplacez-vous jusqu’aux pièces</small>
           )}
         </div>
         {trip && (

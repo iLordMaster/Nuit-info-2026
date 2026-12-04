@@ -257,16 +257,6 @@ function App() {
     const t = setTimeout(land, prefs.motion === 'reduit' ? 150 : 1850)
     return () => clearTimeout(t)
   }, [trip, prefs.motion, land])
-  function goRoom(id) {
-    dispatch({ type: 'room', id })
-    close()
-    beep('tap')
-    requestAnimationFrame(() =>
-      document
-        .querySelector('.world-frame canvas')
-        ?.focus({ preventScroll: true }),
-    )
-  }
   function reset() {
     if (party) return
     dispatch({ type: 'reset' })
@@ -313,7 +303,6 @@ function App() {
     trip,
     land,
     travelTo,
-    goRoom,
     arrival: state.ended || !state.started,
     preferred,
     announce,
@@ -333,7 +322,7 @@ function App() {
       </main>
       {panel && <Panels panel={panel} />}
       {joinedMission && team.assignments?.[team.deviceId] && (
-        <TeamAlerts key={team.room.id} team={team} hasPanel={!!panel} />
+        <TeamAlerts key={team.room.id} team={team} sound={prefs.sound} hasPanel={!!panel} />
       )}
       <div
         className={'toast' + (toast && !depth ? ' show' : '')}

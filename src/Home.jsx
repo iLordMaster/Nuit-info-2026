@@ -117,7 +117,7 @@ export function Home() {
           <h1 id="game-title">CHRONOS</h1>
           <p className="subtitle">Le Musée de l’Humanité</p>
           <p className="premise">
-            Le temps vous a séparés. Explorez votre époque, découvrez quatre objets et partagez vos réponses pour retrouver votre équipe.
+            Le temps vous a séparés. Explorez votre époque, réparez quatre installations pour retrouver votre équipe.
           </p>
           <div className="actions">
             <Button

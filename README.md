@@ -21,7 +21,7 @@ Ouvrir l’adresse locale affichée. Pour essayer le jeu sur un téléphone du m
 2. Partager le lien d’invitation. Chaque ami l’ouvre dans son navigateur, saisit son nom et choisit **Rejoindre le salon**. Il est aussi possible d’ouvrir le site du jeu et de saisir le code du salon à six caractères.
 3. Avec deux ou quatre visiteurs connectés, l’hôte choisit **Commencer le jeu**. Les affectations aux époques sont enregistrées dans le document du salon.
 
-Chaque joueur découvre quatre objets et répond à deux questions par objet. Une fois toutes les fiches de l’équipe validées, les visiteurs se retrouvent au pavillon.
+Chaque joueur remet en marche quatre installations. Marchez jusqu’aux pièces, transportez-les jusqu’aux supports, reliez les prises et synchronisez les instruments. Les installations terminées restent cochées. Lorsque chaque époque est prête, l’équipe retrouve le pavillon.
 
 L’hôte garde son onglet ouvert pendant la partie. Pour reprendre une expédition, revenir sur la même adresse, choisir son salon dans **Sauvegarde d’équipe**, puis cliquer sur **Rouvrir le salon** et partager la nouvelle invitation. Les joueurs du Grand Hall peuvent également rejoindre le salon depuis la liste des salons ouverts. Une ancienne sauvegarde d’équipe peut être importée depuis le même sélecteur.
 
@@ -32,12 +32,12 @@ Chaque salon dispose d’un document Yjs identifié de façon permanente. Il con
 - Se déplacer avec ZQSD, WASD ou les flèches. Les flèches gauche et droite tournent la caméra. Sur ordinateur, cliquer dans la vue capture la souris. Tourner la tête en déplaçant la souris, viser une pièce et cliquer pour ouvrir sa fiche. Échap libère le pointeur et ouvre le menu. Sur écran tactile, glisser pour regarder et toucher une pièce pour l’examiner.
 - Sur écran tactile, maintenir une flèche du pavé pour avancer, reculer ou se déplacer sur le côté.
 - Appuyer sur E ou sur le bouton d’interaction pour examiner la salle. Les vitrines, les tiroirs et les réserves répondent aussi au toucher dans la vue 3D.
-- Le plan propose une navigation directe entre les quatre ailes du musée. Il reste disponible lorsque la 3D ne peut pas être initialisée.
+- Le plan indique la progression dans les quatre ailes du musée. Il reste disponible lorsque la 3D ne peut pas être initialisée.
 - Échap ferme la fenêtre active ou met la visite en pause. Les options règlent le son, la narration française si une voix locale est disponible, et les animations.
 
 ## La mission
 
-Sélectionner un objet dans la galerie ou depuis **Mes quatre objets**. La fiche contient les éléments nécessaires pour répondre aux deux questions. La progression de chaque visiteur est visible pendant la mission.
+Le plan récapitule les étapes de chaque vitrine. Suivez le repère doré à pied, puis intervenez à portée de main avec un clic, un toucher ou la touche E. Les anneaux verts et les coches indiquent les travaux terminés. Les pièces installées restent visibles. Sur les appareils sans WebGL, le plan de déplacement conserve les distances et les interventions locales.
 
 ### Les archives du Conservateur
 

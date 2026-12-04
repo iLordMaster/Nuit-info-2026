@@ -1,35 +1,39 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import robotUrl from '../../chronos/RobotExpressive.glb?url'
+let robotAsset
+function avatarModel() {
+  robotAsset ??= new GLTFLoader().loadAsync(robotUrl).catch((error) => {
+    robotAsset = null
+    throw error
+  })
+  return robotAsset
+}
 import * as THREE from 'three'
 
 const colors = { h: '#f0bc74', g1: '#81d2c9', g2: '#9fb8f0', g3: '#efa1a9' }
 function visitor(name, id) {
   const group = new THREE.Group()
   group.userData.visitorName = name
-  const shell = new THREE.MeshStandardMaterial({
-    color: colors[id],
-    emissive: colors[id],
-    emissiveIntensity: 0.24,
-    roughness: 0.48,
-    metalness: 0.45,
-  })
-  const band = new THREE.MeshBasicMaterial({
-    color: colors[id],
-    wireframe: true,
-    transparent: true,
-    opacity: 0.55,
-  })
-  const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.24, 0.7, 5, 14),
-    shell,
-  )
-  body.position.y = 1.02
-  group.add(body)
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.21, 1), shell)
-  head.position.y = 1.77
-  group.add(head)
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.012, 6, 32), band)
-  halo.rotation.x = Math.PI / 2
-  halo.position.y = 0.66
-  group.add(halo)
+  avatarModel()
+    .then(({ scene, animations }) => {
+      if (group.userData.removed) return
+      const avatar = clone(scene)
+      const bounds = new THREE.Box3().setFromObject(avatar)
+      const scale = 1.9 / (bounds.max.y - bounds.min.y)
+      avatar.scale.setScalar(scale)
+      avatar.position.y = -bounds.min.y * scale
+      avatar.rotation.y = Math.PI
+      group.add(avatar)
+      const mixer = new THREE.AnimationMixer(avatar)
+      const clip = (name) =>
+        mixer.clipAction(THREE.AnimationClip.findByName(animations, name))
+      const idle = clip('Idle'),
+        walk = clip('Walking')
+      idle.play()
+      Object.assign(group.userData, { avatar, mixer, idle, walk, active: idle })
+    })
+    .catch(() => {})
   const c = document.createElement('canvas')
   c.width = 384
   c.height = 64
@@ -63,15 +67,18 @@ export function showVisitors(scene, session, era) {
     const group = avatars.get(id)
     if (!group) return
     scene.remove(group)
-    const materials = new Set()
-    group.traverse((o) => {
-      if (o.isMesh) o.geometry.dispose()
-      if (o.material) materials.add(o.material)
-    })
-    for (const m of materials) {
-      m.map?.dispose()
-      m.dispose()
+    const data = group.userData
+    data.removed = true
+    if (data.mixer) {
+      data.mixer.stopAllAction()
+      data.mixer.uncacheRoot(data.avatar)
     }
+    data.avatar?.traverse((o) => {
+      if (o.isSkinnedMesh) o.skeleton.dispose()
+    })
+    const tag = group.children.find((o) => o.isSprite)
+    tag?.material.map?.dispose()
+    tag?.material.dispose()
     avatars.delete(id)
   }
   return {
@@ -95,6 +102,20 @@ export function showVisitors(scene, session, era) {
           avatars.set(id, group)
           scene.add(group)
           group.position.set(p.x, 0, p.z)
+        }
+        const motion = group.userData
+        if (motion.mixer) {
+          const moving =
+            Math.hypot(p.x - group.position.x, p.z - group.position.z) > 0.045
+          if (moving) motion.walkUntil = performance.now() + 190
+          const action =
+            performance.now() < motion.walkUntil ? motion.walk : motion.idle
+          if (action !== motion.active) {
+            motion.active.fadeOut(0.15)
+            action.reset().fadeIn(0.15).play()
+            motion.active = action
+          }
+          motion.mixer.update(dt)
         }
         const blend = 1 - Math.exp(-dt * 15)
         group.position.x += (p.x - group.position.x) * blend

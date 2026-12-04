@@ -1,3 +1,5 @@
+import { mountWorkshops } from './workshopScene.js'
+import { workshops, reach } from './workshops.js'
 import { sculpture } from './sculptures.js'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -45,6 +47,9 @@ export function mountGallery(
     restored,
     onRoom,
     onUse,
+    onTask,
+    onReach,
+    onMiss,
     onAim,
     onPause,
     onFailure,
@@ -713,7 +718,8 @@ export function mountGallery(
   let aimed = '',
     lastAim = 0,
     locked = false
-  const hitTargets = []
+  const workshop = arrival ? null : mountWorkshops(scene,camera,era)
+  const hitTargets = [...(workshop?.nodes || [])]
   for (const d of desks)
     hitTargets.push({ object: d.hit, id: d.id, kind: d.kind })
   for (const [i, exhibit] of animated.entries())
@@ -726,8 +732,9 @@ export function mountGallery(
   function pick(point) {
     ray.setFromCamera(point, camera)
     let target,
-      nearest = 32
+      nearest = arrival ? 15 : 3.4
     for (const item of hitTargets) {
+      if (!item.object.visible || (item.kind === 'workshop' && item !== workshop.next(item.id))) continue
       const hit = ray.intersectObject(item.object, true)[0]
       if (hit && hit.distance < nearest) {
         nearest = hit.distance
@@ -746,7 +753,20 @@ export function mountGallery(
   }
   function use(target) {
     if (!target) return
-    if (!arrival && target.id >= 0 && target.id !== zone) onRoom(target.id)
+    if (target.kind === 'workshop') {
+      const {id,step,pos}=target
+      const {x,z}=camera.position
+      if (zone !== id || Math.hypot(x-pos.x,z-pos.z)>reach || workshop.next(id)!==target) return
+      const offset=workshop.offset(target)
+      if (workshops[id][step].align && Math.abs(offset)>.42) {
+        onMiss('Attendez que l’aiguille dorée entre dans le secteur vert.')
+        return
+      }
+      party?.pose(x,z,yaw,true)
+      onTask({type:'workshop',id,step,position:{x,z},offset})
+      return
+    }
+    if (!arrival && target.id >= 0 && target.id !== zone) return
     onUse(arrival ? -1 : target.id, target.kind)
   }
   function lockChange() {
@@ -838,12 +858,16 @@ export function mountGallery(
   const guideMarker = mesh(markerGeometry, amber, scene)
   guideMarker.rotation.z = Math.PI
   guideMarker.visible = false
+  let markedId, lastProximity
   function frame(time) {
     raf = 0
     if (disposed || !active || document.hidden) return
     const dt = Math.min(0.055, (time - previous) / 1000 || 0)
     previous = time
-    if (guideMarker.visible) guideMarker.position.y = 4.5 + (reduced ? 0 : Math.sin(time / 420) * 0.09)
+    workshop?.frame(time,reduced)
+    const marked=workshop?.next(markedId)
+    guideMarker.visible=!!marked
+    if(marked) guideMarker.position.set(marked.pos.x,marked.pos.y+1.65+(reduced?0:Math.sin(time/420)*.08),marked.pos.z)
     const f =
         Number(keys.has('KeyW') || keys.has('KeyZ') || keys.has('ArrowUp')) -
         Number(keys.has('KeyS') || keys.has('ArrowDown')),
@@ -897,9 +921,12 @@ export function mountGallery(
     camera.updateMatrixWorld()
     if (time - lastAim > 100) {
       lastAim = time
+      const local=workshop?.nearby(camera.position.x,camera.position.z)
+      if(local!==lastProximity){lastProximity=local;onReach(local ? workshops[local.id][local.step].label : '')}
       const target = pick(center)
       const label = target
         ? {
+            workshop: target.kind==='workshop' ? workshops[target.id][target.step].label : '',
             document: 'Lire le document',
             reserve: 'Lire la fiche',
             label: 'Lire la fiche',
@@ -966,12 +993,11 @@ export function mountGallery(
         party.pose(camera.position.x, camera.position.z, yaw, true)
       wake()
     },
-    markDestination(id) {
-      guideMarker.visible = !arrival && Number.isInteger(id) && Math.floor(id / 4) === era
-      if (guideMarker.visible) {
-        const [x, z] = places[id % 4]
-        guideMarker.position.set(x, 4.5, z)
-      }
+    markDestination(id) { markedId=id },
+    syncTasks(state) { workshop?.sync(state) },
+    actNearby() {
+      const target=workshop?.nearby(camera.position.x,camera.position.z)
+      if(target) use(target)
     },
     restore(ids) {
       energy.forEach((ring, i) => {
@@ -1004,6 +1030,7 @@ export function mountGallery(
       document.removeEventListener('mousemove', look)
       if (document.pointerLockElement === canvas) document.exitPointerLock()
       visitors?.dispose()
+      workshop?.dispose()
       cancelAnimationFrame(raf)
       ro.disconnect()
       window.removeEventListener('keydown', keydown)
@@ -1027,6 +1054,7 @@ export function mountGallery(
       renderer.forceContextLoss()
     },
   }
-  api.go(room, true)
+  api.go(-1, true)
+  if(room !== -1) onRoom(-1)
   return api
 }

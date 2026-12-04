@@ -337,7 +337,7 @@ export function Lobby() {
             {team.contributions.map((record) => (
               <li key={record.type + '/' + record.mission}>
                 {record.name} ·{' '}
-                {['restore', 'quiz'].includes(record.type)
+                {['restore', 'quiz', 'workshop'].includes(record.type)
                   ? exhibits[record.mission].name
                   : 'Archive vérifiée · ' + eras[record.mission].period}
               </li>

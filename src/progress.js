@@ -1,4 +1,4 @@
-import { submitLesson } from './discovery.js'
+import { applyWorkshop, workshops } from './workshops.js'
 import { eras, exhibits, getEra, relics } from './data.js'
 export const SAVE_KEY = 'chronos.musee.solo.v1'
 export const fresh = () => ({
@@ -14,6 +14,7 @@ export const fresh = () => ({
   repairs: [],
   labels: [],
   restored: [],
+  taskSteps: {},
   anomalies: [],
   symbols: [],
   hints: {},
@@ -67,6 +68,10 @@ export function restoreSave(raw) {
         ),
       ]
     }
+    for (const [id, steps] of workshops.entries()) {
+      const n = input.taskSteps?.[id]
+      if (Number.isInteger(n) && n > 0 && n < steps.length) s.taskSteps[id] = n
+    }
     for (const a of relics)
       if (
         ['carried', 'sent', 'received', 'installed'].includes(
@@ -100,8 +105,8 @@ export function gameReducer(s, action) {
   const { type, id, era, easy } = action
   const a = relics.find((a) => a.id === id)
   switch (type) {
-    case 'quiz':
-      return submitLesson(s, s, action)
+    case 'workshop':
+      return applyWorkshop(s, s, action, action.position)
     case 'reset':
       return fresh()
     case 'begin':

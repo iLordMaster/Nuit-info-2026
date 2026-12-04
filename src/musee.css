@@ -2572,3 +2572,18 @@ progress::-webkit-progress-value {
 @media(max-height:520px) and (orientation:landscape) {
   .game-location .world-objective {max-width:45vw;font-size:12px;padding:4px 8px}
 }
+
+.task-track{list-style:none;margin:.3rem 0 .5rem;padding:0;display:grid;gap:2px;width:max-content;max-width:min(350px,85vw)}
+.task-track li{display:flex;align-items:center;gap:.45rem;padding:2px 6px;background:#101923df;color:#d4dde2;font-size:12px}
+.task-track li b{margin-left:auto;font-variant-numeric:tabular-nums;padding-left:.45rem}
+.task-track .done,.mission-list .done{color:#8ff0bc}.task-track .started{color:#ffd089}
+.mission-list{list-style:none;display:grid;gap:.55rem;padding:0}.mission-list li{display:flex;align-items:center;gap:1rem;background:#828e9120;padding:.6rem;border-left:3px solid #738891}
+.mission-list li.done{border-color:#7ef0b5}.mission-list img{width:64px;height:57px;object-fit:cover}.mission-list li div{display:grid;flex:1;gap:.14rem}.mission-list progress{width:100%;height:6px;accent-color:#79dcb4}
+.team-alert{position:relative;isolation:isolate;border:1px solid #5ed3ff;box-shadow:inset 0 0 18px #3472b449,0 0 18px #239bd559;background:linear-gradient(110deg,#07101ff5,#112744f5 70%,#163e5df5);color:#e6f7ff;border-radius:2px;padding:14px 18px}
+.team-alert:before,.team-alert:after{content:'';position:absolute;width:19px;height:8px;border-color:#b9f6ff;border-style:solid;pointer-events:none}
+.team-alert:before{left:-2px;top:-2px;border-width:2px 0 0 3px}.team-alert:after{right:-2px;bottom:-2px;border-width:0 3px 2px 0}
+.team-alert .system-sigil{display:grid;place-items:center;border:1px solid #64d9ff;width:32px;height:32px;transform:rotate(45deg);margin:8px}.system-sigil svg{transform:rotate(-45deg)}
+.team-alert h3{margin:3px 0;font-size:19px;color:white}.team-alert small,.team-alert svg{color:#95e9ff}
+@media(max-width:650px),(max-height:520px){.task-track{grid-template-columns:repeat(2,minmax(0,1fr));width:min(94vw,380px)}.task-track li{font-size:10px;gap:3px}.task-track li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-track li b{padding-left:1px}}
+
+.world-frame .walking-plan{position:absolute;inset:0;}

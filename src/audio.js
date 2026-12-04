@@ -17,6 +17,7 @@ export function tone(type = 'tap') {
   const c = audio()
   if (!c) return
   const notes = {
+    system: [329.63, 659.25, 987.77, 830.61],
     tap: [392],
     find: [440, 660],
     travel: [110, 220, 330],
@@ -26,8 +27,8 @@ export function tone(type = 'tap') {
   ;(notes[type] || notes.tap).forEach((f, i) => {
     const o = c.createOscillator(),
       g = c.createGain(),
-      t = c.currentTime + 0.085 * i
-    o.type = type === 'travel' ? 'triangle' : 'sine'
+      t = c.currentTime + (type === 'system' ? 0.115 : 0.085) * i
+    o.type = ['travel', 'system'].includes(type) ? 'triangle' : 'sine'
     o.frequency.setValueAtTime(f, t)
     g.gain.setValueAtTime(0.0001, t)
     g.gain.exponentialRampToValueAtTime(0.16, t + 0.02)

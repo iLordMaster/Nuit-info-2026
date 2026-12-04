@@ -90,81 +90,205 @@ const solo = 'chronos.musee.solo.v1'
       invite = await host.locator('#invite-link').inputValue()
     assert.equal(new URL(invite).searchParams.get('salon'), code)
     await host.getByText(/Copiez l’invitation ci-dessous/).waitFor()
-    assert.equal(await host.getByText(/Télécharger le document du salon/).count(), 0)
+    assert.equal(
+      await host.getByText(/Télécharger le document du salon/).count(),
+      0,
+    )
     assert.equal(await host.locator('[download]').count(), 0)
     assert(await button(host, 'Commencer le jeu').isDisabled())
     await enter(guest, invite, 'Noé')
     await click(host, 'Commencer le jeu')
-    const { exhibitLesson } = await import('../src/discovery.js')
-    const { exhibits } = await import('../src/data.js')
-    const epochs = []
-    for (const p of [host, guest]) {
-      await button(p,'Aller à la vitrine').waitFor()
-      if (verify3d) await p.locator('canvas.ready').waitFor()
-      await p.locator('.toolbar').getByText('Mes quatre objets').click()
-      await p.getByText('Prochaine vitrine',{exact:true}).waitFor()
-      const first = await p
-        .locator('.discovery-list strong')
-        .first()
-        .innerText()
-      const start = exhibits.findIndex((e) => e.name === first)
-      epochs.push(start)
-      for (let i = 0; i < 4; i++) {
-        if (i === 0) {
-          await click(p, 'Fermer')
-          await click(p, 'Aller à la vitrine')
+    const { workshops, pointOf } = await import('../src/workshops.js')
+    for (const page of [host, guest]) {
+      await page
+        .locator(
+          verify3d ? 'canvas.ready:not(.walking-plan)' : 'canvas.walking-plan',
+        )
+        .waitFor()
+      await page.evaluate(async () => {
+        const resource = performance
+          .getEntriesByType('resource')
+          .find((r) =>
+            new URL(r.name).pathname.endsWith('/src/coop/session.js'),
+          )
+        const { MissionRoom } = await import(resource.name)
+        const original = MissionRoom.prototype.pose
+        MissionRoom.prototype.pose = function (x, z, yaw, ...args) {
+          window.observedPose = { x, z, yaw, era: this.place.era }
+          return original.call(this, x, z, yaw, ...args)
         }
-        await click(p,'Lire la fiche')
-        await p.locator('.quiz-guide').getByText(/Lisez la description/).waitFor()
-        const questions = exhibitLesson(start + i).questions
-        const fields = p.locator('.lesson-form fieldset')
-        await click(p, 'Valider mes réponses')
-        await p
-          .getByText('Relisez la fiche et modifiez votre réponse.')
-          .first()
-          .waitFor()
-        for (const [n, q] of questions.entries()) {
-          for (const answer of q.correct)
-            await fields.nth(n).locator('input').nth(answer).check()
+      })
+      await page.waitForFunction(() => !!window.observedPose)
+      assert(await button(page, 'Approchez-vous de la pièce').isDisabled())
+      await click(page, 'Mes quatre objets')
+      assert.equal(await page.locator('.mission-list button').count(), 0)
+      await click(page, 'Retour à la galerie')
+    }
+    async function walk(page, x, z) {
+      await page.evaluate(
+        ([tx, tz]) =>
+          new Promise((resolve, reject) => {
+            const canvas = document.querySelector('canvas.ready'),
+              keys = new Set(),
+              start = performance.now()
+            const set = (k, on) => {
+              if (keys.has(k) === on) return
+              canvas.dispatchEvent(
+                new KeyboardEvent(on ? 'keydown' : 'keyup', {
+                  code: k,
+                  bubbles: true,
+                }),
+              )
+              on ? keys.add(k) : keys.delete(k)
+            }
+            function frame() {
+              const { x, z, yaw } = window.observedPose,
+                dx = tx - x,
+                dz = tz - z
+              if (
+                Math.hypot(dx, dz) < 0.47 ||
+                performance.now() - start > 45000
+              ) {
+                for (const k of [...keys]) set(k, false)
+                if (Math.hypot(dx, dz) < 0.47) resolve()
+                else
+                  reject(
+                    Error(
+                      'Trajet bloqué : ' + JSON.stringify({ x, z, tx, tz }),
+                    ),
+                  )
+                return
+              }
+              const f = -Math.sin(yaw) * dx - Math.cos(yaw) * dz,
+                r = Math.cos(yaw) * dx - Math.sin(yaw) * dz
+              const threshold = Math.max(
+                0.12,
+                Math.max(Math.abs(f), Math.abs(r)) * 0.38,
+              )
+              set('KeyW', f > threshold)
+              set('KeyS', f < -threshold)
+              set('KeyD', r > threshold)
+              set('KeyA', r < -threshold)
+              requestAnimationFrame(frame)
+            }
+            frame()
+          }),
+        [x, z],
+      )
+    }
+    async function runPlayer(page) {
+      const { era } = await page.evaluate(() => window.observedPose)
+      await walk(page, 3, 4)
+      await walk(page, 3, -4)
+      await walk(page, 0, -5)
+      const exits = [
+        [0, -1],
+        [-1, 0],
+        [1, 0],
+        [0, 1],
+      ]
+      for (let wing = 0; wing < (verify3d ? 1 : 4); wing++) {
+        const [fx, fz] = exits[wing],
+          id = era * 4 + wing
+        if (wing) {
+          const [px, pz] = exits[wing - 1]
+          await walk(page, px * 15, pz * 15)
+          await walk(page, px * 5, pz * 5)
+          if (px === -1 && fx === 1) {
+            await walk(page, -4, 4)
+            await walk(page, 4, 4)
+          } else await walk(page, px * 4 + fx * 4, pz * 4 + fz * 4)
         }
-        await click(p, 'Valider mes réponses')
-        if (i === 0) {
-          const other = p === host ? guest : host
-          const notice = other.locator('.team-alert')
-          await notice.getByText(exhibits[start].name, { exact: true }).waitFor()
-          assert((await notice.innerText()).includes(p === host ? 'Lina' : 'Noé'))
-          assert.equal(await p.locator('.team-alert').getByText(exhibits[start].name, { exact: true }).count(), 0)
+        await walk(page, fx * 5, fz * 5)
+        await walk(page, fx * 14, fz * 14)
+        for (const [step, spec] of workshops[id].entries()) {
+          const target = pointOf(id, step)
+          // Approach from the inner side of the plinth.
+          if (step > 0) await walk(page, fx * 16, fz * 16)
+          await walk(page, target.x - fx * 0.85, target.z - fz * 0.85)
+          const action = button(page, spec.label)
+          await action.waitFor()
+          await action.click()
+          const updated = () =>
+            page.evaluate(
+              (i) =>
+                document.querySelectorAll('.task-track li b')[i]?.textContent,
+              wing,
+            )
+          const before = step + '/' + workshops[id].length
+          if (spec.align) {
+            const until = Date.now() + 12000
+            while ((await updated()) === before && Date.now() < until) {
+              await page.waitForTimeout(130)
+              await action.evaluateAll((nodes) => nodes[0]?.click())
+            }
+          }
+          if (verify3d || wing < 3 || step + 1 < workshops[id].length) {
+            await page.waitForFunction(
+              ({ wing, before }) => {
+                const status =
+                  document.querySelectorAll('.task-track li b')[wing]
+                return status && status.textContent !== before
+              },
+              { wing, before },
+            )
+          }
         }
-        if (p === guest && i === 3) break
-        if (i === 1) {
-          if (p === guest) await p.route('**/api/curator?*', route => route.fulfill({status:503, body:'{}'}))
-          await click(p, 'Info ou intox ?')
-          await p.getByText(p === guest ? /Copie embarquée/ : /Archive en ligne/).waitFor()
-          await p.getByLabel('Il ne suffit pas pour conclure.').check()
-          await click(p, 'Comparer avec la source')
-          assert.match(await p.getByRole('link', {name:/Consulter la source/}).getAttribute('href'), /^https:/)
-          await click(p, 'Reprendre ma visite')
-        }
-        if (i < 3) await click(p,'Me guider vers cet objet')
-        else await click(p,'Voir mes objets')
-      }
-      if (p === host) {
-        await host.getByText(/Votre époque est complète/).waitFor()
-        await click(host, 'Examiner une archive en attendant')
+        if (verify3d || wing < 3)
+          await page.locator('.task-track li.done').nth(wing).waitFor()
       }
     }
-    assert.notEqual(epochs[0], epochs[1])
-    for (const p of [host, guest]) {
-      await p.getByRole('heading', { name: 'De nouveau ensemble' }).waitFor()
-      await click(p, 'Se retrouver dans le pavillon')
-      await p
-        .getByRole('heading', { name: 'Pavillon des inventions' })
+    await runPlayer(host)
+    if (verify3d) {
+      await guest
+        .locator('.team-alert')
+        .getByRole('heading', { name: 'Mission accomplie' })
         .waitFor()
+      await host.evaluate(async () => {
+        const path = performance
+          .getEntriesByType('resource')
+          .find((r) =>
+            new URL(r.name).pathname.endsWith('/src/coop/visitors.js'),
+          ).name
+        const { showVisitors } = await import(path)
+        const { Scene, PerspectiveCamera } = await import(
+          '/node_modules/.vite/deps/three.js'
+        )
+        const scene = new Scene(),
+          camera = new PerspectiveCamera()
+        const peer = {
+          id: 'h',
+          pose() {},
+          roster: new Map([['g1', { name: 'Noé', era: 0 }]]),
+          poses: new Map([['g1', { x: 3, z: 3, yaw: 0, era: 0 }]]),
+        }
+        const group = showVisitors(scene, peer, 0)
+        group.frame(camera, 0, 0.016)
+        const tag = scene.children[0],
+          until = Date.now() + 10000
+        while (!tag.userData.mixer && Date.now() < until)
+          await new Promise((r) => setTimeout(r, 50))
+        const meshes = []
+        tag.traverse((o) => {
+          if (o.isSkinnedMesh) meshes.push(o)
+        })
+        if (!meshes.length || tag.userData.active.getClip().name !== 'Idle')
+          throw Error('Avatar absent')
+        peer.poses.get('g1').x = 4
+        group.frame(camera, 0, 0.1)
+        if (tag.userData.active.getClip().name !== 'Walking')
+          throw Error('Marche absente')
+        group.dispose()
+      })
+    } else {
+      await runPlayer(guest)
+      for (const page of [host, guest])
+        await page
+          .getByRole('heading', { name: 'De nouveau ensemble' })
+          .waitFor()
     }
     assert.deepEqual(errors, [])
-    console.log(
-      'Deux époques distinctes, huit objets, seize questions et retrouvailles synchronisées.',
-    )
+    console.log('Ateliers physiques, déplacements et synchronisation vérifiés.')
   } catch (err) {
     for (const p of pages.slice(0, 3))
       console.error((await p.locator('body').innerText()).slice(-850))

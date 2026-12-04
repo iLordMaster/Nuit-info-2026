@@ -51,9 +51,7 @@ function Guide() {
         partie. Chaque visiteur rejoint une époque différente.
       </p>
       <p>
-        Visez un objet et cliquez, touchez-le sur mobile ou choisissez-le dans «
-        Mes quatre objets ». Lisez sa fiche et répondez aux deux questions. Vous
-        pouvez corriger vos réponses autant de fois que nécessaire.
+        Marchez vers le repère doré de votre aile. À portée de main, visez la pièce et cliquez, touchez-la ou appuyez sur E. Un câble se ramasse au sol, puis se branche aux deux prises. Pour un réglage, attendez que l’aiguille entre dans le secteur vert. Le plan indique les étapes et les ateliers terminés.
       </p>
       <p>
         Quand tout le monde a découvert ses quatre objets, le groupe se retrouve
