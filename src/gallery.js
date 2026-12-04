@@ -45,7 +45,6 @@ export function mountGallery(
     restored,
     onRoom,
     onUse,
-    onNearby,
     onAim,
     onPause,
     onFailure,
@@ -93,7 +92,6 @@ export function mountGallery(
     targets = [],
     desks = [],
     energy = []
-  let nearby = null
   let active = true,
     disposed = false,
     raf = 0,
@@ -834,11 +832,18 @@ export function mountGallery(
       (Z < 7.35 && X >= 12 && X < 26)
     )
   }
+  // A downward marker stays above the suggested vitrine without intercepting its hit test.
+  const markerGeometry = new THREE.ConeGeometry(0.26, 0.43, 4)
+  geos.add(markerGeometry)
+  const guideMarker = mesh(markerGeometry, amber, scene)
+  guideMarker.rotation.z = Math.PI
+  guideMarker.visible = false
   function frame(time) {
     raf = 0
     if (disposed || !active || document.hidden) return
     const dt = Math.min(0.055, (time - previous) / 1000 || 0)
     previous = time
+    if (guideMarker.visible) guideMarker.position.y = 4.5 + (reduced ? 0 : Math.sin(time / 420) * 0.09)
     const f =
         Number(keys.has('KeyW') || keys.has('KeyZ') || keys.has('ArrowUp')) -
         Number(keys.has('KeyS') || keys.has('ArrowDown')),
@@ -870,19 +875,6 @@ export function mountGallery(
         zone = next
         onRoom(next)
       }
-    }
-    const near =
-      (!arrival &&
-        zone >= 0 &&
-        desks.find(
-          (d) =>
-            d.id === zone &&
-            Math.hypot(camera.position.x - d.x, camera.position.z - d.z) < 2.4,
-        )?.kind) ||
-      null
-    if (near !== nearby) {
-      nearby = near
-      onNearby(near)
     }
     if (!reduced) {
       walking += f || s ? dt * 9 : 0
@@ -973,6 +965,13 @@ export function mountGallery(
       if (party?.place.room === id)
         party.pose(camera.position.x, camera.position.z, yaw, true)
       wake()
+    },
+    markDestination(id) {
+      guideMarker.visible = !arrival && Number.isInteger(id) && Math.floor(id / 4) === era
+      if (guideMarker.visible) {
+        const [x, z] = places[id % 4]
+        guideMarker.position.set(x, 4.5, z)
+      }
     },
     restore(ids) {
       energy.forEach((ring, i) => {

@@ -25,7 +25,7 @@ Chaque joueur découvre quatre objets et répond à deux questions par objet. Un
 
 L’hôte garde son onglet ouvert pendant la partie. Pour reprendre une expédition, revenir sur la même adresse, choisir son salon dans **Sauvegarde d’équipe**, puis cliquer sur **Rouvrir le salon** et partager la nouvelle invitation. Les joueurs du Grand Hall peuvent également rejoindre le salon depuis la liste des salons ouverts. Une ancienne sauvegarde d’équipe peut être importée depuis le même sélecteur.
 
-Chaque salon dispose d’un document Yjs identifié de façon permanente. Il contient l’identité du salon, ses paramètres, l’état de la campagne, les positions par salle et les contributions attribuées aux joueurs. Chaque navigateur connecté conserve sa copie dans IndexedDB. **Télécharger le document du salon** exporte son contenu en JSON.
+Chaque salon dispose d’un document Yjs identifié de façon permanente. Il contient l’identité du salon, ses paramètres, l’état de la campagne, les positions par salle et les contributions attribuées aux joueurs. Chaque navigateur connecté conserve sa copie dans IndexedDB.
 
 ## Commandes
 

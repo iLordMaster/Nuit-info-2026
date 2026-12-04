@@ -101,17 +101,6 @@ export function Lobby() {
       setBusy(false)
     }
   }
-  function downloadDocument() {
-    const file = new Blob([JSON.stringify(party.exportDocument(), null, 2)], {
-      type: 'application/json',
-    })
-    const url = URL.createObjectURL(file)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'chronos-' + team.room.id + '.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }
   async function copy() {
     const link = team.invite
     try {
@@ -132,9 +121,7 @@ export function Lobby() {
       <>
         <Title>Expédition en équipe</Title>
         <p>
-          Partez à deux ou à quatre. Chacun explore une époque différente.
-          Répondez aux questions des quatre objets de votre époque pour
-          retrouver votre équipe.
+          Indiquez votre nom. Créez un salon pour inviter vos amis, ou saisissez le code que votre hôte vous a donné.
         </p>
         {location.protocol === 'file:' ? (
           <p className="keeper">
@@ -264,11 +251,6 @@ export function Lobby() {
       <>
         <Title>Salon déconnecté</Title>
         <p role="alert">{team.message}</p>
-        {party.doc && team.state.started && (
-          <Button onClick={downloadDocument}>
-            Télécharger le document du salon
-          </Button>
-        )}
         <Button kind="primary" onClick={() => leaveTeam(true)}>
           Retour aux salons
         </Button>
@@ -289,6 +271,20 @@ export function Lobby() {
     <>
       <Title>{team.room.name}</Title>
       {!team.launched && <Projection />}
+      {!team.launched && (
+        <p className="lobby-next" role="status">
+          <strong>Prochaine étape</strong>
+          {!team.hosting
+            ? 'Vous avez rejoint le salon. Attendez que votre hôte lance le jeu.'
+            : team.players.length === 1
+              ? 'Copiez l’invitation ci-dessous et envoyez-la à un ami. Vous pourrez partir dès son arrivée.'
+              : team.players.length === 3
+                ? 'Invitez un quatrième joueur pour partir tous ensemble.'
+                : team.players.some(p => !p.deviceId)
+                  ? 'Votre équipe se connecte. Le bouton de départ sera bientôt disponible.'
+                  : 'Votre équipe est prête. Appuyez sur « Commencer le jeu » pour rejoindre vos époques.'}
+        </p>
+      )}
       <div className="team-code">
         <span>CODE DU SALON</span>
         <strong>{team.code}</strong>
@@ -349,19 +345,7 @@ export function Lobby() {
           </ul>
         </details>
       )}
-      <button type="button" className="text-btn" onClick={downloadDocument}>
-        <Icon name="archive" size={15} /> Télécharger le document du salon
-      </button>
       {team.message && <p role="status">{team.message}</p>}
-      {!team.launched && (
-        <p className="fine">
-          {team.hosting
-            ? ![2, 4].includes(team.players.length)
-              ? 'Le départ se fait en binôme ou à quatre. En attente d’un visiteur.'
-              : 'Tout le monde est prêt. Le Conservateur attend votre signal.'
-            : 'En attente du départ donné par l’hôte.'}
-        </p>
-      )}
       <div className="actions">
         {team.launched ? (
           team.assignments?.[team.deviceId] ? (

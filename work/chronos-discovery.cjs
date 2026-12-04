@@ -1,5 +1,4 @@
 const assert = require('node:assert/strict')
-const { readFile } = require('node:fs/promises')
 const { chromium } = require(
   process.env.PLAYWRIGHT_PATH ||
     'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1201-1055-0_26.1201.1055.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright',
@@ -16,13 +15,6 @@ const row = (p, name) =>
 const saved = (p, key) =>
   p.evaluate((k) => JSON.parse(localStorage.getItem(k)), key)
 const solo = 'chronos.musee.solo.v1'
-async function documentOf(page) {
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    click(page, 'Télécharger le document du salon'),
-  ])
-  return JSON.parse(await readFile(await download.path(), 'utf8'))
-}
 ;(async () => {
   const browser = await chromium.launch({
     executablePath:
@@ -97,6 +89,9 @@ async function documentOf(page) {
     const code = await host.locator('.team-code strong').innerText(),
       invite = await host.locator('#invite-link').inputValue()
     assert.equal(new URL(invite).searchParams.get('salon'), code)
+    await host.getByText(/Copiez l’invitation ci-dessous/).waitFor()
+    assert.equal(await host.getByText(/Télécharger le document du salon/).count(), 0)
+    assert.equal(await host.locator('[download]').count(), 0)
     assert(await button(host, 'Commencer le jeu').isDisabled())
     await enter(guest, invite, 'Noé')
     await click(host, 'Commencer le jeu')
@@ -104,7 +99,10 @@ async function documentOf(page) {
     const { exhibits } = await import('../src/data.js')
     const epochs = []
     for (const p of [host, guest]) {
+      await button(p,'Aller à la vitrine').waitFor()
+      if (verify3d) await p.locator('canvas.ready').waitFor()
       await p.locator('.toolbar').getByText('Mes quatre objets').click()
+      await p.getByText('Prochaine vitrine',{exact:true}).waitFor()
       const first = await p
         .locator('.discovery-list strong')
         .first()
@@ -112,7 +110,12 @@ async function documentOf(page) {
       const start = exhibits.findIndex((e) => e.name === first)
       epochs.push(start)
       for (let i = 0; i < 4; i++) {
-        await p.locator('.discovery-list button').nth(i).click()
+        if (i === 0) {
+          await click(p, 'Fermer')
+          await click(p, 'Aller à la vitrine')
+        }
+        await click(p,'Lire la fiche')
+        await p.locator('.quiz-guide').getByText(/Lisez la description/).waitFor()
         const questions = exhibitLesson(start + i).questions
         const fields = p.locator('.lesson-form fieldset')
         await click(p, 'Valider mes réponses')
@@ -142,7 +145,8 @@ async function documentOf(page) {
           assert.match(await p.getByRole('link', {name:/Consulter la source/}).getAttribute('href'), /^https:/)
           await click(p, 'Reprendre ma visite')
         }
-        await click(p, 'Voir mes objets')
+        if (i < 3) await click(p,'Me guider vers cet objet')
+        else await click(p,'Voir mes objets')
       }
       if (p === host) {
         await host.getByText(/Votre époque est complète/).waitFor()

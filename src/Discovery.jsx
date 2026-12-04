@@ -3,6 +3,7 @@ import { Button, Icon, Title, useMuseum } from './museum.jsx'
 import { eras, exhibits } from './data.js'
 import { exhibitLesson } from './discovery.js'
 import { eraArt, exhibitArt } from './visuals.js'
+import { nextExhibit } from './visitGuide.js'
 import { exhibitArchives } from './timeVaultCatalog.js'
 
 export function Projection() {
@@ -26,10 +27,11 @@ export function Projection() {
 }
 
 export function Lesson({ id }) {
-  const { state, dispatch, replace, open } = useMuseum()
+  const { state, dispatch, replace, open, goRoom } = useMuseum()
   const [answers, setAnswers] = useState([[], []])
   const [attempted, setAttempted] = useState(false)
   const { description, questions } = exhibitLesson(id)
+  const next = nextExhibit(state)
   const done = state.restored.includes(id)
   function matches(q, n) {
     return (
@@ -55,7 +57,13 @@ export function Lesson({ id }) {
           <p role="status" className="keeper">
             ✓ Découverte partagée avec le musée.
           </p>
-          <Button kind="primary" onClick={() => replace('discoveries')}>
+          {next !== null && <div className="lesson-next">
+            <strong>Prochaine étape</strong>
+            <p>Rejoignez la vitrine « {exhibits[next].name} ».</p>
+            <Button kind="primary" icon="compass" onClick={() => goRoom(next)}>Me guider vers cet objet</Button>
+          </div>}
+          {next === null && !state.ended && <p>Vos quatre fiches sont complètes. Consultez la progression de votre équipe en attendant les retrouvailles.</p>}
+          <Button onClick={() => replace('discoveries')}>
             Voir mes objets
           </Button>
           {exhibitArchives[id] && (
@@ -75,6 +83,11 @@ export function Lesson({ id }) {
         </>
       ) : (
         <form className="lesson-form" onSubmit={submit}>
+          <p className="quiz-guide" role="status">{attempted && !questions.every(matches)
+            ? 'Relisez la description et corrigez les réponses signalées ci-dessous.'
+            : answers.every(group => group.length)
+              ? 'Vos deux réponses sont renseignées. Appuyez sur « Valider mes réponses ».'
+              : 'Lisez la description ci-dessus, puis répondez aux deux questions.'}</p>
           {questions.map((q, n) => (
             <fieldset key={n}>
               <legend>
@@ -125,23 +138,25 @@ export function Lesson({ id }) {
 
 export function Discoveries() {
   const { state, goRoom, open } = useMuseum()
+  const next = nextExhibit(state)
   return (
     <>
       <Title>{eras[state.era].name}</Title>
-      <p>Choisissez un objet pour le rejoindre et lire sa fiche.</p>
+      <p>{next === null ? 'Toutes les fiches de votre époque sont complètes.' : 'Suivez la suggestion du Conservateur ou choisissez une autre vitrine.'}</p>
       <div className="discovery-list">
         {exhibits.slice(state.era * 4, state.era * 4 + 4).map((ex, i) => {
           const id = state.era * 4 + i
           return (
             <button
               key={id}
+              className={id === next ? 'suggested-exhibit' : undefined}
               onClick={() => {
                 goRoom(id)
                 open('lesson', { id })
               }}
             >
               <img src={exhibitArt(id)} alt="" />
-              <strong>{ex.name}</strong>
+              <span className="exhibit-route"><strong>{ex.name}</strong><small>{id === next ? 'Prochaine vitrine' : state.restored.includes(id) ? 'Fiche validée' : 'À découvrir'}</small></span>
               <Icon name={state.restored.includes(id) ? 'check' : 'chevron'} />
             </button>
           )

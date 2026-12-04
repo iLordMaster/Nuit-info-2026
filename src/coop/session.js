@@ -283,14 +283,6 @@ export class MissionRoom {
       this.message = 'Sauvegarde locale indisponible sur cet appareil.'
     }
   }
-  exportDocument() {
-    return {
-      roomInfo: this.meta.toJSON(),
-      gameState: this.mission.toJSON(),
-      players: this.players.toJSON(),
-      progress: this.progress.toJSON(),
-    }
-  }
   launch() {
     if (
       !this.hosting ||

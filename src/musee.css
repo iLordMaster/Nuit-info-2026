@@ -2558,3 +2558,17 @@ progress::-webkit-progress-value {
 .archive-claim { margin:1rem 0; font-size:1.2rem; line-height:1.4 }
 .archive-credit { display:block; margin:.8rem 0; color:#a3bcb5; line-height:1.5 }
 .archive-verdict a { color:#a6ddcf; text-decoration:underline; text-underline-offset:.2em }
+
+.world-objective { display:grid;gap:4px;max-width:min(350px,86vw);padding:8px 12px;background:#121918e8;border-inline-start:2px solid var(--gold);color:#f6f2e7;font-size:14px;line-height:1.35;text-shadow:none }
+.world-objective strong,.lesson-next>strong,.lobby-next strong { display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.03em;color:#f2cc8a }
+.lobby-next,.lesson-next,.quiz-guide { background:#738d8021;border-inline-start:2px solid #aac8b5;padding:.75rem 1rem }
+.lesson-next,.lobby-next {margin:.8rem 0}
+.lobby-next strong { margin-bottom:4px }
+.lesson-next p {margin:.3rem 0 .7rem}
+.exhibit-route {flex:1;display:grid;gap:3px}
+.exhibit-route small {color:#c1cbc5}
+.discovery-list button.suggested-exhibit {border-color:#daba84}
+.suggested-exhibit small {color:#f1d29d}
+@media(max-height:520px) and (orientation:landscape) {
+  .game-location .world-objective {max-width:45vw;font-size:12px;padding:4px 8px}
+}

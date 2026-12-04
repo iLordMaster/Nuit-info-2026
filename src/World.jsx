@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useMuseum, Icon, Button } from './museum.jsx'
 import { eras, directions, exhibits } from './data.js'
 import { art, eraArt, exhibitArt } from './visuals.js'
+import { visitGuide } from './visitGuide.js'
 import { timeLabel } from './progress.js'
 export default function World() {
   const m = useMuseum(),
@@ -16,13 +17,13 @@ export default function World() {
       party,
       team,
       arrival,
+      goRoom,
     } = m
   const canvas = useRef(),
     engine = useRef(),
     latest = useRef(m)
   latest.current = m
   const [status, setStatus] = useState('chargement'),
-    [near, setNear] = useState(null),
     [aim, setAim] = useState('')
   function interact(id, kind) {
     const { state, open, arrival } = latest.current
@@ -35,7 +36,6 @@ export default function World() {
   useEffect(() => {
     let gone = false
     setStatus('chargement')
-    setNear(null)
     import('./gallery.js')
       .then(({ mountGallery }) => {
         if (gone || !canvas.current) return
@@ -53,7 +53,6 @@ export default function World() {
           party: current.party,
           onRoom: (id) => dispatch({ type: 'room', id }),
           onUse: interact,
-          onNearby: setNear,
           onFailure: () => setStatus('illustration'),
         })
         engine.current.setActive(!current.depth && !current.trip)
@@ -81,6 +80,14 @@ export default function World() {
   useEffect(() => {
     engine.current?.restore(s.restored)
   }, [s.restored, status])
+  const guide = visitGuide(s)
+  useEffect(() => {
+    engine.current?.markDestination(guide.id)
+  }, [guide.id, s.era, arrival, status])
+  function followGuide() {
+    if (guide.panel) open(guide.panel, guide.id == null ? {} : { id: guide.id })
+    else goRoom(guide.id)
+  }
   const area = arrival
     ? 'Pavillon des inventions'
     : s.room < 0
@@ -151,17 +158,10 @@ export default function World() {
                   : 'AILE ' + directions[s.room % 4].toUpperCase())}
           </span>
           <h2>{area}</h2>
-          <p>
-            {s.ended
-              ? 'Les époques sont réunies. Bienvenue au musée.'
-              : arrival
-                ? 'Le prototype d’aérocar flotte devant vous. Le Conservateur attend près du noyau.'
-                : s.room < 0
-                  ? 'Découvrez les quatre objets de votre époque et répondez à leurs questions.'
-                  : s.restored.includes(s.room)
-                    ? 'Objet découvert · réponses validées.'
-                    : 'Sélectionnez l’objet pour lire sa fiche et répondre.'}
-          </p>
+          <div className="world-objective" aria-live="polite" aria-atomic="true">
+            <strong><Icon name="compass" size={14} /> Prochaine étape</strong>
+            <span>{guide.text}{status === '3d' && guide.id != null && !guide.panel ? ' Suivez le repère doré.' : ''}</span>
+          </div>
         </div>
         {status === '3d' && (
           <div className="dpad" aria-label="Déplacements">
@@ -191,15 +191,10 @@ export default function World() {
           <Button
             kind="primary"
             icon="scan"
-            onClick={() => interact(undefined, near)}
+            onClick={followGuide}
+            disabled={!!trip}
           >
-            {s.ended
-              ? 'Retrouver le groupe'
-              : arrival
-                ? 'Rencontrer le Conservateur'
-                : s.room < 0
-                  ? 'Consulter le plan'
-                  : 'Découvrir cet objet'}
+            {guide.label}
           </Button>
           {status === '3d' && (
             <small>
