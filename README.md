@@ -1,90 +1,178 @@
+<div align="center">
+
 # CHRONOS — Le Musée de l’Humanité
 
-Aventure en français avec React, Vite et Three.js. Dans le salon, le Conservateur présente la mission. Au départ, chaque visiteur rejoint une époque différente tirée au sort. Les deux dernières époques appartiennent à un avenir de fiction.
+### Une aventure temporelle immersive, à vivre en solo ou en équipe.
 
-## Jouer
+[![Nuit de l'Info 2026](https://img.shields.io/badge/Événement-Nuit%20de%20l'Info%202026-D6A94A?style=for-the-badge)](https://www.nuitdelinfo.com/)
+[![React](https://img.shields.io/badge/React- interface-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Three.js](https://img.shields.io/badge/Three.js-3D-000000?style=flat-square&logo=threedotjs)](https://threejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-build-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 
-Ouvrir **outputs/Jouer-CHRONOS.html** dans un navigateur récent pour jouer en solo, même hors connexion. La sauvegarde dépend du navigateur et de l’emplacement du fichier. Pour conserver la progression d’une visite à l’autre, garder la même adresse ou le même fichier.
+<br />
 
-Pour développer ou jouer avec le serveur Vite, utiliser Node.js 22.12 ou plus récent, puis lancer depuis la racine du projet :
+<img src="public/chronos-home.webp" alt="Page d'accueil de CHRONOS — Le Musée de l'Humanité" width="100%" />
 
-```sh
+<br />
+
+**Explorer · Restaurer · Coopérer · Voyager dans le temps**
+
+</div>
+
+---
+
+## À propos
+
+**CHRONOS — Le Musée de l’Humanité** est un jeu d’aventure en 3D réalisé dans le cadre de la **Nuit de l’Info 2026**. Le joueur est plongé dans un musée à travers quatre périodes, de 2006 à 2046. Chaque époque propose des installations à restaurer, des objets à découvrir et des défis à résoudre.
+
+CHRONOS met l’accent sur l’exploration et la coopération : les joueurs peuvent progresser seuls ou rejoindre une expédition multijoueur fondée sur une architecture collaborative **Peer-to-Peer (P2P)**.
+
+> Le temps vous a séparés. Explorez votre époque, réparez quatre installations pour retrouver votre équipe.
+
+## Fonctionnalités
+
+- **Aventure 3D** : exploration d’un musée interactif avec React et Three.js.
+- **Quatre époques** : 2006–2016, 2017–2026, 2027–2036 et 2037–2046.
+- **Mode solo** : progression et sauvegarde locales dans le navigateur.
+- **Mode coopératif P2P** : création et partage de salons, invitations par lien ou code.
+- **Synchronisation collaborative** : documents Yjs synchronisés entre les navigateurs et persistance locale avec IndexedDB.
+- **Défis et installations** : déplacer des pièces, les placer sur leurs supports, connecter et synchroniser les équipements.
+- **Archives du Conservateur** : mini-défis « Info ou intox ? » avec présentation des sources.
+- **Guide du futur** : accès à Musée 2046 dans les deux époques futures.
+- **Expérience adaptable** : commandes clavier et tactiles, avec un plan de déplacement de secours si WebGL n’est pas disponible.
+- **Version portable** : génération d’un fichier HTML autonome pour jouer en solo hors connexion.
+
+## Technologies
+
+| Domaine | Technologies |
+| --- | --- |
+| Interface et application | React, JavaScript |
+| Développement et build | Vite |
+| Rendu 3D | Three.js |
+| Collaboration et données | Yjs, IndexedDB |
+| Communication entre pairs | WebRTC, Trystero, courtiers MQTT publics |
+| Qualité et livraison | npm, scripts de test et de build |
+
+## Démarrage rapide
+
+### Prérequis
+
+- **Node.js 22.12 ou supérieur**
+- npm
+
+### Installation
+
+```bash
+git clone <URL_DU_REPOSITORY>
+cd <DOSSIER_DU_PROJET>
 npm ci
 npm run dev
 ```
 
-Ouvrir l’adresse locale affichée. Pour essayer le jeu sur un téléphone du même réseau, ouvrir sur le téléphone l’adresse réseau indiquée par Vite.
+Ouvrez ensuite l’adresse locale affichée par Vite dans votre navigateur.
 
-## Jouer en équipe
+Pour tester le jeu depuis un téléphone connecté au même réseau local, utilisez l’adresse réseau affichée par Vite.
 
-1. Ouvrir le site CHRONOS en HTTPS. Dans **Jouer en équipe**, saisir son nom et choisir **Créer un salon**.
-2. Partager le lien d’invitation. Chaque ami l’ouvre dans son navigateur, saisit son nom et choisit **Rejoindre le salon**. Il est aussi possible d’ouvrir le site du jeu et de saisir le code du salon à six caractères.
-3. Avec deux ou quatre visiteurs connectés, l’hôte choisit **Commencer le jeu**. Les affectations aux époques sont enregistrées dans le document du salon.
+## Jouer
 
-Chaque joueur remet en marche quatre installations. Marchez jusqu’aux pièces, transportez-les jusqu’aux supports, reliez les prises et synchronisez les instruments. Les installations terminées restent cochées. Lorsque chaque époque est prête, l’équipe retrouve le pavillon.
+### Mode solo
 
-L’hôte garde son onglet ouvert pendant la partie. Pour reprendre une expédition, revenir sur la même adresse, choisir son salon dans **Sauvegarde d’équipe**, puis cliquer sur **Rouvrir le salon** et partager la nouvelle invitation. Les joueurs du Grand Hall peuvent également rejoindre le salon depuis la liste des salons ouverts. Une ancienne sauvegarde d’équipe peut être importée depuis le même sélecteur.
+Deux possibilités :
 
-Chaque salon dispose d’un document Yjs identifié de façon permanente. Il contient l’identité du salon, ses paramètres, l’état de la campagne, les positions par salle et les contributions attribuées aux joueurs. Chaque navigateur connecté conserve sa copie dans IndexedDB.
+1. Lancer le projet avec `npm run dev`.
+2. Ouvrir `outputs/Jouer-CHRONOS.html` dans un navigateur récent pour utiliser la version portable.
+
+La progression solo est conservée par le navigateur. Pour retrouver une sauvegarde, utilisez le même navigateur et la même adresse ou le même fichier portable.
+
+### Mode équipe
+
+1. Ouvrez le site CHRONOS en **HTTPS**.
+2. Dans **Jouer en équipe**, saisissez votre nom puis sélectionnez **Créer un salon**.
+3. Partagez le lien d’invitation avec vos coéquipiers. Ils peuvent aussi rejoindre le salon avec son code à six caractères.
+4. Lorsque deux à quatre visiteurs sont connectés, l’hôte peut sélectionner **Commencer le jeu**.
+5. Chaque joueur rejoint une époque et contribue à la restauration des installations. Une fois les missions terminées, l’équipe se retrouve au pavillon.
+
+L’hôte doit garder son onglet ouvert pendant la partie. Les salons et leur progression peuvent être rouverts depuis **Sauvegarde d’équipe**, selon les données conservées dans le navigateur.
 
 ## Commandes
 
-- Se déplacer avec ZQSD, WASD ou les flèches. Les flèches gauche et droite tournent la caméra. Sur ordinateur, cliquer dans la vue capture la souris. Tourner la tête en déplaçant la souris, viser une pièce et cliquer pour ouvrir sa fiche. Échap libère le pointeur et ouvre le menu. Sur écran tactile, glisser pour regarder et toucher une pièce pour l’examiner.
-- Sur écran tactile, maintenir une flèche du pavé pour avancer, reculer ou se déplacer sur le côté.
-- Appuyer sur E ou sur le bouton d’interaction pour examiner la salle. Les vitrines, les tiroirs et les réserves répondent aussi au toucher dans la vue 3D.
-- Le plan indique la progression dans les quatre ailes du musée. Il reste disponible lorsque la 3D ne peut pas être initialisée.
-- Échap ferme la fenêtre active ou met la visite en pause. Les options règlent le son, la narration française si une voix locale est disponible, et les animations.
+| Action | Commande |
+| --- | --- |
+| Se déplacer | `ZQSD`, `WASD` ou flèches |
+| Tourner la caméra | Souris ou flèches gauche/droite |
+| Examiner / interagir | `E` ou bouton d’interaction |
+| Ouvrir le Guide du futur | `G` |
+| Libérer le pointeur / ouvrir le menu | `Échap` |
+| Sur écran tactile | Glisser pour regarder, toucher pour examiner et utiliser le pavé de déplacement |
 
-## La mission
+## Architecture collaborative
 
-Une nouvelle expédition s’ouvre sur **L’appel du Conservateur**. Chaque archiviste propose son aide avant de franchir le portail vers son époque. En équipe, les répliques portent les noms des joueurs du salon. Une fois les ateliers de l’expédition terminés, **Les retrouvailles** ramènent le groupe au pavillon. Les dialogues avancent automatiquement. **Suite**, la pause et **Passer la cinématique** permettent à chacun de choisir son rythme. **Comment jouer → Voir l’introduction** permet de revoir le départ, même avec une sauvegarde en cours. La scène finale peut être revue depuis le bilan.
+Chaque salon possède un document **Yjs** identifié de manière permanente. Il conserve notamment l’identité et les paramètres du salon, l’état de la campagne, les positions par salle et les contributions des joueurs.
 
-Le plan récapitule les étapes de chaque vitrine. Suivez le repère doré à pied, puis intervenez à portée de main avec un clic, un toucher ou la touche E. Les anneaux verts et les coches indiquent les travaux terminés. Les pièces installées restent visibles. Sur les appareils sans WebGL, le plan de déplacement conserve les distances et les interventions locales.
+Chaque navigateur connecté conserve une copie locale dans **IndexedDB**. Les invitations et l’admission des joueurs passent par le Grand Hall partagé ; une fois les joueurs réunis, le document du salon est synchronisé entre pairs via **WebRTC**.
 
-### Le Guide du futur
+Le projet utilise des courtiers MQTT publics pour la découverte des pairs. Il est possible de configurer ses propres courtiers avant la compilation.
 
-Dans les ailes de 2027–2036 et 2037–2046, **Le Guide du futur** ouvre Musée 2046. Visez un objet à portée ou ouvrez le guide depuis sa fiche pour lire son analyse. Sur le plan de déplacement, approchez-vous d’une pièce active. Sans objet ciblé, le guide affiche la liste des collections. La touche **G** ouvre le guide depuis la vue de jeu, même lorsque la souris est capturée.
+### Variables d’environnement
 
-Le guide nécessite une connexion. **Fermer** vous ramène à votre atelier. Échap ferme la fenêtre lorsque le focus est dans CHRONOS. Pour gérer Échap dans l’iframe, l’application hébergée doit envoyer au parent le message `{ type: 'musee2046:close' }`.
+| Variable | Rôle |
+| --- | --- |
+| `VITE_MQTT_URLS` | Adresses `wss://` des courtiers MQTT, séparées par des virgules |
+| `VITE_TURN_URL` | Adresse du serveur TURN |
+| `VITE_TURN_USERNAME` | Identifiant TURN |
+| `VITE_TURN_CREDENTIAL` | Identifiant secret / credential TURN |
 
-### Les archives du Conservateur
+**Attention :** les variables préfixées par `VITE_` sont intégrées au code client lors de la compilation. N’y placez pas de secrets permanents. Pour un déploiement public, privilégiez des identifiants TURN temporaires et renouvelables.
 
-Après certaines découvertes, **Info ou intox ?** ouvre un fragment lié au thème de l’objet. Le joueur choisit si le document soutient l’affirmation, la contredit ou ne suffit pas pour conclure. La correction présente la portée du document et sa source originale. Un visiteur qui attend son équipe peut aussi ouvrir une archive dans **Progression**.
+## Guide du futur et archives
 
-Le navigateur appelle `GET /api/curator?archive=fusion` sur le domaine du jeu. Le service combine la fiche de référence de TIME VAULT et la reformulation de son générateur de défis. Seuls les identifiants prédéfinis de l’archive, le scénario et la difficulté sont transmis. La source de référence détermine le verdict.
+Dans les époques **2027–2036** et **2037–2046**, le Guide du futur donne accès à **Musée 2046**. Il permet de consulter l’analyse d’un objet ciblé ou de parcourir les collections.
 
-Le relais fonctionne avec Vite en développement et en prévisualisation. Pour une publication sur Vercel, déployer le projet depuis sa racine afin d’inclure la fonction **api/curator.js**. Sur un autre hébergement Node, monter ce gestionnaire sur **/api/curator**. Un hébergement qui sert uniquement **dist**, ainsi que l’édition HTML autonome, peuvent utiliser les quatre copies documentaires embarquées. [Documentation de TIME VAULT 2046](https://info-intox.onrender.com/docs)
+Après certaines découvertes, les archives du Conservateur proposent un défi **Info ou intox ?**. Le joueur détermine si un document confirme une affirmation, la contredit ou ne permet pas de conclure.
 
-## Compiler et vérifier
+Le service d’archives utilise l’endpoint `GET /api/curator?archive=fusion`. Le projet inclut `api/curator.js` pour le déploiement sur Vercel ou sur un hébergement Node capable d’exposer cette route. En mode statique ou portable, les copies documentaires embarquées restent disponibles.
 
-```sh
+Documentation de TIME VAULT 2046 : https://info-intox.onrender.com/docs
+
+## Tests et compilation
+
+```bash
 npm test
 npm run build
 npm run preview
 npm run portable
 ```
 
-Le dossier **dist** contient le site statique prêt à servir. La commande **portable** rassemble le même jeu React compilé par Vite et toutes ses ressources dans un seul fichier HTML. Tous les visuels, polices, modèles de scènes et sons du jeu principal fonctionnent localement.
+- `npm test` exécute les tests du projet.
+- `npm run build` génère le site de production dans `dist/`.
+- `npm run preview` permet de prévisualiser la version compilée.
+- `npm run portable` génère une version HTML autonome dans `outputs/`.
 
-Pour déployer le multijoueur, publier le dossier **dist** sur un hébergement statique HTTPS. Le serveur Python peut également servir **dist** pour le jeu solo avec `python server.py --port 8766`. Le scanner du dossier M-17 utilise l’index de références intégré au navigateur, y compris dans l’édition portable.
+Pour publier le site, déployez le contenu de `dist/` sur un hébergement statique compatible HTTPS. Pour activer l’endpoint des archives sur Vercel, déployez le projet depuis sa racine afin d’inclure `api/curator.js`.
 
-## Structure
+Pour servir localement le dossier compilé avec le serveur Python fourni :
 
-- **src/main.jsx** gère les sessions solo et coopératives, les préférences, la navigation et les transitions.
-- **src/coop/rooms.js** reprend en JavaScript l’identité stable, la description du salon et le stockage IndexedDB par document de **D-branchez-le-serveur-**.
-- **src/coop/session.js** reprend l’annonce d’identité et la synchronisation par vecteur d’état du projet d’origine. Une copie déjà enregistrée reçoit les changements manquants à la connexion et vérifie sa mise à jour toutes les 30 secondes. Les contributions identifient le visiteur dont l’action a validé une restauration ou une anomalie. L’hôte valide les actions pour que chaque mission rapporte une seule récompense.
-- **src/coop/transport.js** gère les invitations et les places via le Grand Hall partagé.
-- **src/World.jsx** et **src/gallery.js** relient la scène Three.js au cycle de vie de React.
-- **src/data.js** et **src/progress.js** définissent les expositions, les objets, les conditions de validation et la sauvegarde.
-- **src/Exhibitions.jsx**, **src/Puzzles.jsx** et **src/Bonus.jsx** contiennent les interactions de jeu.
-- **chronos/art** rassemble les illustrations, les textures et les polices locales.
+```bash
+python server.py --port 8766
+```
 
 ## Crédits
 
-Trois dimensions avec Three.js (MIT). Interface React (MIT), Vite (MIT), icônes Lucide (ISC). Polices Barlow et Zalando Sans Expanded sous licence OFL. Les illustrations du musée et de ses artefacts ont été générées pour le jeu. La photographie du dossier M-17 est le cliché AS11-40-5878 de la NASA, crédité à Edwin « Buzz » Aldrin. Les fiches historiques proposent leurs références. L’architecture, les objets futurs et les procédures des ateliers relèvent de la fiction.
+- Three.js, React et Vite : bibliothèques open source.
+- Lucide : bibliothèque d’icônes.
+- Polices Barlow et Zalando Sans Expanded : licence SIL Open Font License (OFL).
+- Les illustrations du musée et de ses artefacts ont été générées pour le jeu.
+- La photographie du dossier M-17 correspond au cliché NASA **AS11-40-5878**, crédité à Edwin « Buzz » Aldrin.
+- Les seize objets exposés proviennent des fichiers OBJ et MTL de la collection fournie dans `models.zip`.
+- Les éléments architecturaux, les objets futurs et les procédures des ateliers relèvent de la fiction.
 
-Le navigateur utilise les deux courtiers MQTT publics du projet d’origine pour découvrir les pairs. Les invitations et les admissions transitent par le Grand Hall, puis le document de chaque salon circule par WebRTC. Le lien d’invitation reprend l’adresse publique du site. Pour utiliser vos propres courtiers, définir VITE_MQTT_URLS (adresses wss séparées par des virgules) avant la compilation.
+---
 
-Pour les joueurs derrière des réseaux qui bloquent la connexion directe, configurer VITE_TURN_URL, VITE_TURN_USERNAME et VITE_TURN_CREDENTIAL avant la compilation. Vite inclut ces valeurs dans le client distribué. Pour une exploitation publique, prévoir un mécanisme de renouvellement des identifiants TURN temporaires.
+<div align="center">
 
-Les seize objets exposés proviennent des fichiers OBJ et MTL de la collection fournie dans models.zip.
+**CHRONOS — Le Musée de l’Humanité**
+
+Projet réalisé dans le cadre de la [Nuit de l’Info 2026](https://www.nuitdelinfo.com/).
+
+</div>
+s
