@@ -5,7 +5,7 @@
 ### Une aventure temporelle immersive, à vivre en solo ou en équipe.
 
 [![Nuit de l'Info 2026](https://img.shields.io/badge/Événement-Nuit%20de%20l'Info%202026-D6A94A?style=for-the-badge)](https://www.nuitdelinfo.com/)
-[![React](https://img.shields.io/badge/React- interface-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-interface-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Three.js](https://img.shields.io/badge/Three.js-3D-000000?style=flat-square&logo=threedotjs)](https://threejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-build-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 
