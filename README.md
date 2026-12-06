@@ -175,4 +175,3 @@ python server.py --port 8766
 Projet réalisé dans le cadre de la [Nuit de l’Info 2026](https://www.nuitdelinfo.com/).
 
 </div>
-s
